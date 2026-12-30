@@ -111,8 +111,10 @@ const PAY = {
     el.onclick = () => { msg.textContent = ""; bg.classList.add("on"); };
   });
 })();
-  /* ===== bKash পপ-আপ (add-on) =====
-     মূল script-এর একদম শেষের  })();  লাইনের ঠিক আগে পেস্ট করুন */
+/* ===== bKash পপ-আপ (add-on) =====
+   ফাইলের একদম শেষে, শেষ  })();  লাইনের পরে পেস্ট করুন */
+(function () {
+  const copy = t => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject();
   const css2 = document.createElement("style");
   css2.textContent = `
   .pay2 h3{margin:4px 0 2px;font-size:21px}
@@ -194,9 +196,12 @@ const PAY = {
   };
 
   // bKash লোগোতে ক্লিক করলে খুলবে
-  $('[data-m="bKash"]').addEventListener("click", () => { say(""); bk.classList.add("on"); });
+  document.addEventListener("click", e => {
+    if (e.target.closest('.pay [data-m="bKash"]')) { say(""); bk.classList.add("on"); }
+  });
   const close2 = () => bk.classList.remove("on");
   bk.addEventListener("click", e => { if (e.target === bk || e.target.closest(".x")) close2(); });
   window.addEventListener("keydown", e => {
     if (e.key === "Escape" && bk.classList.contains("on")) { e.stopPropagation(); close2(); }
   }, true);
+})();
