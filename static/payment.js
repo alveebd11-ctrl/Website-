@@ -111,3 +111,92 @@ const PAY = {
     el.onclick = () => { msg.textContent = ""; bg.classList.add("on"); };
   });
 })();
+  /* ===== bKash পপ-আপ (add-on) =====
+     মূল script-এর একদম শেষের  })();  লাইনের ঠিক আগে পেস্ট করুন */
+  const css2 = document.createElement("style");
+  css2.textContent = `
+  .pay2 h3{margin:4px 0 2px;font-size:21px}
+  .pay2 .sub{margin:0 0 14px;font-size:14px;color:#d9c3ce}
+  .pay2 .brand{display:flex;justify-content:center;align-items:center;margin:4px auto 10px;padding:6px 18px;width:max-content;border-radius:12px;background:#fff;color:#e2136e;font-size:22px;font-weight:700}
+  .pay2 .brand img{height:34px;margin-right:6px}
+  .pay2 .box{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:12px;border:1px solid #c2125f;border-radius:16px;background:#ffffff08;text-align:left}
+  .pay2 .ic{flex:none;width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#ff1f7a;font-size:22px;font-weight:700}
+  .pay2 .info{flex:1;min-width:0}
+  .pay2 .info small{display:block;font-size:13px;color:#d9c3ce}
+  .pay2 .info b{display:block;font-size:22px;overflow-wrap:anywhere}
+  .pay2 .info b.gold{color:#ffc85c}
+  .pay2 .drop{margin-bottom:12px}
+  .pay2 .dial{display:block;margin:4px 0 14px;padding:14px;border-radius:14px;border:3px solid #ff1f7a;background:#fff;color:#e2136e;font-size:19px;font-weight:700;text-decoration:none;box-shadow:0 0 16px #ff1f7a}
+  .pay2 .rules{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px;padding:0;list-style:none;text-align:left;counter-reset:s}
+  .pay2 .rules li{counter-increment:s;display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #c2125f;border-radius:14px;background:#ffffff08;font-size:13px}
+  .pay2 .rules li::before{content:counter(s);flex:none;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:#fff;color:#e2136e;font-weight:700}
+  .pay2 .rules li:last-child{grid-column:1/-1}
+  .pay2 .rules em{font-style:normal;color:#ffc85c;font-weight:700}`;
+  document.head.appendChild(css2);
+
+  const num = PAY.numbers.bKash;
+  const bk = document.createElement("div");
+  bk.className = "pay-bg";
+  bk.style.zIndex = 10000;
+  bk.innerHTML = `<div class="pay pay2" role="dialog" aria-modal="true" aria-label="bKash Payment">
+    <button class="x" aria-label="Close">×</button>
+    <div class="brand">${typeof IMG !== "undefined" ? `<img src="${IMG.bKash}" alt="">` : ""}bKash</div>
+    <h3>বিকাশের মাধ্যমে পেমেন্ট করুন</h3>
+    <p class="sub">নিচের তথ্য অনুযায়ী পেমেন্ট সম্পন্ন করুন</p>
+
+    <div class="box"><span class="ic">📞</span>
+      <div class="info"><small>পেমেন্ট নাম্বার (bKash)</small><b>${num || "Number not added yet"}</b></div>
+      <button class="copy c-num" ${num ? "" : "hidden"}>Copy</button></div>
+
+    <div class="box"><span class="ic">💰</span>
+      <div class="info"><small>পেমেন্ট অ্যামাউন্ট</small><b class="gold">৳${PAY.amount}</b></div>
+      <button class="copy c-amt">Copy</button></div>
+
+    <div class="box"><span class="ic">#</span>
+      <div class="info"><input type="text" class="t2" placeholder="এখানে Transaction ID লিখুন" aria-label="Transaction ID"></div></div>
+
+    <button class="drop d2">📷 Screenshot পাঠান (gallery থেকে বাছুন)</button>
+    <input type="file" class="f2" accept="image/*" hidden>
+
+    <a class="dial" href="tel:*247%23">📞 *247# ডায়াল করুন ›</a>
+
+    <div class="title">পেমেন্ট করার নিয়ম</div>
+    <ol class="rules">
+      <li><span><em>*247#</em> ডায়াল করুন</span></li>
+      <li><span><em>Send Money</em> নির্বাচন করুন</span></li>
+      <li><span>উপরের নাম্বারে টাকা পাঠান</span></li>
+      <li><span>টাকার পরিমাণ: <em>৳${PAY.amount}</em> দিন</span></li>
+      <li><span><em>Transaction ID</em> কপি করুন</span></li>
+      <li><span>উপরের বক্সে Transaction ID দিন</span></li>
+      <li><span>পেমেন্টের স্ক্রিনশট যোগ করে VERIFY করুন</span></li>
+    </ol>
+
+    <button class="send v2">✔ VERIFY</button>
+    <div class="msg m2"></div></div>`;
+  document.body.appendChild(bk);
+
+  const q = s => bk.querySelector(s);
+  const say = t => q(".m2").textContent = t;
+  const doCopy = (t, label) => copy(t).then(() => say(label + " copied"), () => say("Could not copy. Write it down."));
+  q(".c-num").onclick = () => doCopy(num, "Number");
+  q(".c-amt").onclick = () => doCopy(String(PAY.amount), "Amount");
+  q(".d2").onclick = () => q(".f2").click();
+  q(".f2").onchange = () => {
+    const f = q(".f2").files[0];
+    if (f) q(".d2").innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Screenshot">`;
+  };
+  q(".v2").onclick = () => {
+    const id = q(".t2").value.trim();
+    if (!id || !q(".f2").files.length) { say("Transaction ID দিন এবং screenshot যোগ করুন"); return; }
+    copy(`${PAY.invoice} | bKash | ৳${PAY.amount} | TrxID: ${id}`).catch(() => {});
+    q(".m2").innerHTML = `এখনো পাঠানো হয়নি। Telegram-এ তথ্যটি paste করে <b>screenshot পাঠান</b>।<br><a href="${PAY.telegram}" target="_blank" rel="noopener" style="color:#6ef0b0">Open Telegram</a>`;
+    q(".m2").scrollIntoView({ block: "nearest" });
+  };
+
+  // bKash লোগোতে ক্লিক করলে খুলবে
+  $('[data-m="bKash"]').addEventListener("click", () => { say(""); bk.classList.add("on"); });
+  const close2 = () => bk.classList.remove("on");
+  bk.addEventListener("click", e => { if (e.target === bk || e.target.closest(".x")) close2(); });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && bk.classList.contains("on")) { e.stopPropagation(); close2(); }
+  }, true);
