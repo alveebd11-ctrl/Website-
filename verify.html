@@ -201,7 +201,12 @@ document.addEventListener('visibilitychange',go);})();
   ad.className='adbox';
   ad.innerHTML='<div class="admedia"><img src="https://yourimageshare.com/ib/kR4d5wG7HO.gif" alt=""><span class="adtag">★ PREMIUM</span></div><div class="adbar"><img alt=""><div class="adinfo"><b>Night Stories VIP</b><small><em>Ad</em>Premium Collection</small></div><button class="adbtn">Get VIP</button></div>';
   ad.querySelector('.adbar img').src=document.querySelector('header img').src;
-  ad.onclick=()=>location.href=CONFIG.link;
+  ad.querySelector('.adbtn').onclick=()=>{
+  const pay=document.querySelector('.pay:not(.pay2)');
+  if(!pay) return;
+  pay.querySelector('.msg').textContent='';
+  pay.closest('.pay-bg').classList.add('on');
+};
   document.querySelector('header').after(ad);
 
   const media=ad.querySelector('.admedia');
