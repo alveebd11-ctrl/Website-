@@ -168,18 +168,29 @@ document.addEventListener('visibilitychange',go);})();
 .hero.ytbox h1{font-size:20px;margin:5px 0}
 .hero.ytbox small{margin:4px 0 8px}
 </style>
+<style>
+.adbox{margin:16px 16px 0;overflow:hidden;border:2px solid #e11d48;border-radius:18px;background:#22111a;box-shadow:0 0 16px #e11d4880;cursor:pointer}
+.admedia{position:relative;aspect-ratio:16/9}
+.admedia img{width:100%;height:100%;object-fit:cover;display:block}
+.adtag{position:absolute;top:0;right:0;background:linear-gradient(100deg,#ffe259,#ffa751);color:#2a0a00;font-size:13px;font-weight:700;padding:5px 14px 6px 18px;border-radius:0 0 0 18px}
+.adbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #4a2833}
+.adbar>img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#12060c}
+.adinfo{flex:1;min-width:0}
+.adinfo b{display:block;font-size:16px}
+.adinfo small{font-size:12px;color:#bbb}
+.adinfo em{font-style:normal;font-weight:700;font-size:11px;background:#f5c35a;color:#222;border-radius:4px;padding:0 5px;margin-right:6px}
+.adbtn{flex:none;border:0;border-radius:6px;background:#ffc400;color:#1a0800;font:700 16px 'Hind Siliguri',sans-serif;padding:9px 16px;cursor:pointer;animation:adp 1.4s ease-in-out infinite}
+@keyframes adp{50%{transform:scale(1.07);box-shadow:0 0 16px #ffc400}}
+@media(prefers-reduced-motion:reduce){.adbtn{animation:none}}
+</style>
 <script>
 (function(){
-  const old=document.querySelector('.hw .hero');
-  const box=document.createElement('section');
-  box.className='hero ytbox';
-  box.innerHTML='<img class="bgv" src="https://yourimageshare.com/ib/kR4d5wG7HO.gif" alt="">';
-  old.querySelectorAll(':scope>.tag,:scope>h1,:scope>p,:scope>small,:scope>.btn').forEach(el=>{
-    const c=el.cloneNode(true);
-    if(c.matches('.btn')) c.onclick=()=>el.click();
-    box.appendChild(c);
-  });
-  document.querySelector('header').after(box);
+  const ad=document.createElement('div');
+  ad.className='adbox';
+  ad.innerHTML='<div class="admedia"><img src="https://yourimageshare.com/ib/kR4d5wG7HO.gif" alt=""><span class="adtag">★ PREMIUM</span></div><div class="adbar"><img alt=""><div class="adinfo"><b>Night Stories VIP</b><small><em>Ad</em>Premium Collection</small></div><button class="adbtn">Get VIP</button></div>';
+  ad.querySelector('.adbar img').src=document.querySelector('header img').src;
+  ad.onclick=()=>location.href=CONFIG.link;
+  document.querySelector('header').after(ad);
 })();
 </script>
 </body></html>
