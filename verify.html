@@ -162,17 +162,12 @@ document.addEventListener('visibilitychange',go);})();
   fitText();
 })();
 </script>
- <style>
-.hero.ytbox{margin-top:16px;height:auto;aspect-ratio:16/9;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.hero.ytbox .bgv{-webkit-mask-image:none;mask-image:none}
-.hero.ytbox h1{font-size:20px;margin:5px 0}
-.hero.ytbox small{margin:4px 0 8px}
-</style>
+ <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@800&display=swap" rel="stylesheet">
 <style>
 .adbox{margin:16px 16px 0;overflow:hidden;border:2px solid #e11d48;border-radius:18px;background:#22111a;box-shadow:0 0 16px #e11d4880;cursor:pointer}
-.admedia{position:relative;aspect-ratio:16/9}
+.admedia{position:relative;aspect-ratio:16/9;overflow:hidden}
 .admedia img{width:100%;height:100%;object-fit:cover;display:block}
-.adtag{position:absolute;top:0;right:0;background:linear-gradient(100deg,#ffe259,#ffa751);color:#2a0a00;font-size:13px;font-weight:700;padding:5px 14px 6px 18px;border-radius:0 0 0 18px}
+.adtag{position:absolute;top:0;right:0;z-index:4;background:linear-gradient(100deg,#ffe259,#ffa751);color:#2a0a00;font-size:13px;font-weight:700;padding:5px 14px 6px 18px;border-radius:0 0 0 18px}
 .adbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #4a2833}
 .adbar>img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#12060c}
 .adinfo{flex:1;min-width:0}
@@ -181,16 +176,46 @@ document.addEventListener('visibilitychange',go);})();
 .adinfo em{font-style:normal;font-weight:700;font-size:11px;background:#f5c35a;color:#222;border-radius:4px;padding:0 5px;margin-right:6px}
 .adbtn{flex:none;border:0;border-radius:6px;background:#ffc400;color:#1a0800;font:700 16px 'Hind Siliguri',sans-serif;padding:9px 16px;cursor:pointer;animation:adp 1.4s ease-in-out infinite}
 @keyframes adp{50%{transform:scale(1.07);box-shadow:0 0 16px #ffc400}}
-@media(prefers-reduced-motion:reduce){.adbtn{animation:none}}
+.fly,.run{position:absolute;z-index:3;pointer-events:none;font-family:'Baloo Da 2',sans-serif;font-weight:800;text-shadow:0 2px 0 #b0002a,0 4px 10px #000}
+.fly{left:0;right:0;top:32%;text-align:center;font-size:28px;line-height:1.3;opacity:0}
+.fly1{color:#ffe600}
+.fly2{color:#fff}
+.run{bottom:6px;white-space:nowrap;font-size:19px;color:#ffd166;animation:run 9s linear infinite}
+@keyframes run{from{left:0;transform:translateX(-100%)}to{left:100%;transform:none}}
 </style>
 <script>
 (function(){
+  /* ===== এখানে আপনার লেখা বসান ===== */
+  const TEXT1="🔥 Desi Premium OC Nudes Collection";
+  const TEXT2="⭐ ⏳ Get Premium Now! Limited Time!";
+  const TEXT3="📢 👋 Hello Everyone! আমাদের Website-এ আপনাদের স্বাগতম! ❤️
+💎 এখানে পাবেন Premium VIP Membership!
+🎬 উপভোগ করুন Exclusive Video Content!
+🔥 একদম স্বল্প মূল্যে Premium Membership!
+📺 Experience করুন Stunning 4K HD Video Quality!
+⏳ তাহলে আর দেরি কেন?
+🚀 এখনই কিনে নিন আপনার VIP Membership!
+💖 Enjoy The Best Premium Experience!";
+  /* ================================= */
   const ad=document.createElement('div');
   ad.className='adbox';
   ad.innerHTML='<div class="admedia"><img src="https://yourimageshare.com/ib/kR4d5wG7HO.gif" alt=""><span class="adtag">★ PREMIUM</span></div><div class="adbar"><img alt=""><div class="adinfo"><b>Night Stories VIP</b><small><em>Ad</em>Premium Collection</small></div><button class="adbtn">Get VIP</button></div>';
   ad.querySelector('.adbar img').src=document.querySelector('header img').src;
   ad.onclick=()=>location.href=CONFIG.link;
   document.querySelector('header').after(ad);
+
+  const media=ad.querySelector('.admedia');
+  const add=(cls,text)=>{const d=document.createElement('div');d.className=cls;d.textContent=text;media.appendChild(d);return d};
+  const a=add('fly fly1',TEXT1), b=add('fly fly2',TEXT2);
+  add('run',TEXT3);
+  const f=(t,o,offset)=>({transform:t,opacity:o,offset});
+  async function loop(){
+    await a.animate([f('translateX(100%)',1,0),f('translateX(0) scale(1)',1,.08),f('scale(1.3) rotate(-7deg)',1,.16),f('scale(1.3) rotate(-7deg)',1,.92),f('scale(.2) rotate(20deg)',0,1)],{duration:5200}).finished;
+    await b.animate([f('translateX(100%)',1,0),f('translateX(0) scale(1)',1,.12),f('scale(1.18)',1,.2),f('scale(1.18)',1,.9),f('translateY(-250%) scale(1.18)',0,1)],{duration:3500}).finished;
+    loop();
+  }
+  loop();
 })();
 </script>
+</body></html>
 </body></html>
