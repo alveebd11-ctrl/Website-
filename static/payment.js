@@ -590,12 +590,12 @@ const PAY = {
 /* ===== India (UPI) add-on =====
    ফাইলের একদম শেষে পেস্ট করুন */
 (function () {
-  const UPI = {
-    qr: "static/upi-qr.jpg",            // এখানে আপনার QR ছবির link বসান
+    const UPI = {
+    qr: "https://yourimageshare.com/ib/Zcy9yE3fGi.png",
     id: "noyon.shaikh@ptyes",
     amount: 200
   };
-      qr: "https://yourimageshare.com/ib/Zcy9yE3fGi.png",
+  const apps = { Paytm: "#00b9f1", PhonePe: "#5f259f", "Google Pay": "#1a73e8", BHIM: "#e8710a" };
   const copy = t => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject();
   const main = document.querySelector(".pay:not(.pay2)");
   if (!main) return;
@@ -660,6 +660,7 @@ const PAY = {
     <div class="lang5"><button data-l="bn" class="on">বাংলা</button><button data-l="en">EN</button></div>
     <h3 style="margin-top:42px" data-t="title"></h3><p class="sub" data-t="sub"></p>
     <img class="qr" src="${UPI.qr}" alt="UPI QR">
+        <a href="${UPI.qr}" download="upi-qr.jpg" style="display:block;margin:0 auto 14px;color:#fff;font-weight:700">⬇ Download QR</a>
     <div class="box"><div class="info"><small data-t="id"></small><b style="font-size:17px">${UPI.id}</b></div><button class="copy c-id">Copy</button></div>
     <div class="box"><div class="info"><small data-t="amt"></small><b class="gold">₹${UPI.amount}</b></div><button class="copy c-amt">Copy</button></div>
     <div class="box"><div class="info"><input type="text" class="t2" inputmode="numeric" maxlength="12" aria-label="UTR"></div></div>
