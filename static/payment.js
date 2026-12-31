@@ -535,4 +535,56 @@ const PAY = {
     if (e.key === "Escape" && rk.classList.contains("on")) { e.stopPropagation(); close(); }
   }, true);
 })();
+/* ===== Verify-এর পরের পপ-আপ (add-on) =====
+   ফাইলের একদম শেষে পেস্ট করুন */
+(function () {
+  const css = document.createElement("style");
+  css.textContent = `
+  .done-bg{position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;padding:20px;background:#000a}
+  .done-bg.on{display:flex}
+  .done{width:100%;max-width:340px;max-height:94vh;overflow:auto;padding:28px 20px 20px;border-radius:26px;background:#fff;color:#16181d;text-align:center;font-family:'Hind Siliguri',system-ui,sans-serif}
+  .done .ring{position:relative;width:92px;height:92px;margin:0 auto 14px}
+  .done .ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:6px solid #ffe2ae;border-top-color:#f29100;animation:spin 1s linear infinite}
+  .done .ring svg{position:absolute;inset:20px;width:52px;height:52px;fill:none;stroke:#f29100;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70;animation:draw 1.6s ease infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes draw{0%{stroke-dashoffset:70}60%,100%{stroke-dashoffset:0}}
+  .done h3{margin:0;font-size:21px}
+  .done .sum{font-size:40px;font-weight:700}
+  .done p{margin:0 0 14px;color:#6b7280;font-size:14px}
+  .done .via{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#f4f5f7;text-align:left}
+  .done .via img{width:52px;height:44px;object-fit:contain}
+  .done .via small{display:block;color:#6b7280}
+  .done button,.done a{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:13px;border-radius:30px;font:700 16px inherit;text-decoration:none;cursor:pointer}
+  .done button{border:0;background:#16181d;color:#fff}
+  .done a{border:1px solid #16181d;color:#16181d}`;
+  document.head.appendChild(css);
+
+  const d = document.createElement("div");
+  d.className = "done-bg";
+  d.innerHTML = `<div class="done" role="dialog" aria-modal="true">
+    <div class="ring"><svg viewBox="0 0 52 52"><path d="M10 28l11 11 21-23"/></svg></div>
+    <h3>তথ্য কপি হয়েছে</h3>
+    <div class="sum">৳${PAY.amount}</div>
+    <p>পেমেন্ট এখনো যাচাই হয়নি। Admin-কে তথ্যটি paste করে screenshot পাঠান।</p>
+    <div class="via"><span class="logo"></span><div><b class="name"></b><small class="time"></small></div></div>
+    <button>Done</button>
+    <a href="${PAY.telegram}" target="_blank" rel="noopener">Contact Admin</a></div>`;
+  document.body.appendChild(d);
+  d.querySelector("button").onclick = () => {
+    d.classList.remove("on");
+    document.querySelectorAll(".pay-bg.on").forEach(e => e.classList.remove("on"));
+  };
+
+  document.addEventListener("click", e => {
+    const btn = e.target.closest(".v2");
+    if (!btn) return;
+    const box = btn.closest(".pay");
+    if (!box.querySelector(".t2").value.trim() || !box.querySelector(".f2").files.length) return;
+    const m = box.classList.contains("pay3") ? "Nagad" : box.classList.contains("pay4") ? "Rocket" : "bKash";
+    d.querySelector(".logo").innerHTML = typeof IMG !== "undefined" ? `<img src="${IMG[m]}" alt="">` : "";
+    d.querySelector(".name").textContent = m + " পেমেন্ট";
+    d.querySelector(".time").textContent = new Date().toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" });
+    d.classList.add("on");
+  });
+})();
 
