@@ -162,4 +162,24 @@ document.addEventListener('visibilitychange',go);})();
   fitText();
 })();
 </script>
+ <style>
+.hero.ytbox{margin-top:16px;height:auto;aspect-ratio:16/9;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.hero.ytbox .bgv{-webkit-mask-image:none;mask-image:none}
+.hero.ytbox h1{font-size:20px;margin:5px 0}
+.hero.ytbox small{margin:4px 0 8px}
+</style>
+<script>
+(function(){
+  const old=document.querySelector('.hw .hero');
+  const box=document.createElement('section');
+  box.className='hero ytbox';
+  box.innerHTML='<img class="bgv" src="https://yourimageshare.com/ib/kR4d5wG7HO.gif" alt="">';
+  old.querySelectorAll(':scope>.tag,:scope>h1,:scope>p,:scope>small,:scope>.btn').forEach(el=>{
+    const c=el.cloneNode(true);
+    if(c.matches('.btn')) c.onclick=()=>el.click();
+    box.appendChild(c);
+  });
+  document.querySelector('header').after(box);
+})();
+</script>
 </body></html>
