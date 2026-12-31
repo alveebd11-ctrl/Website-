@@ -417,4 +417,122 @@ const PAY = {
     else msg.innerHTML = `Not sent yet. Paste the details in Telegram and <b>send the screenshot</b>.<br><a href="${PAY.telegram}" target="_blank" rel="noopener" style="color:#6ef0b0">Open Telegram</a>`;
   };
 })();
+/* ===== Rocket পপ-আপ (add-on) =====
+   ফাইলের একদম শেষে পেস্ট করুন */
+(function () {
+  const copy = t => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject();
+  const css = document.createElement("style");
+  css.textContent = `
+  .pay.pay4{border-color:#c86bd8;background:linear-gradient(165deg,#8c3494,#5a1a66 45%,#2b0833);box-shadow:0 0 40px #8c3494aa}
+  .pay4 .brand{color:#8c3494}
+  .pay4 .sub,.pay4 .info small{color:#ecd3f0}
+  .pay4 .x{border-color:#ffffff88}
+  .pay4 .box,.pay4 .rules li{border-color:#ffffff40;background:#ffffff14}
+  .pay4 .ic{background:#a93fb4}
+  .pay.pay4 .copy{background:#fff;color:#7a2383}
+  .pay.pay4 input[type=text]{background:#fff;color:#222;border-color:#c86bd8}
+  .pay.pay4 .drop{border-color:#e9a8f2}
+  .pay4 .dial{border-color:#c86bd8;color:#7a2383;box-shadow:0 0 16px #c86bd8}
+  .pay4 .rules li{font-size:12px;line-height:1.4}
+  .pay4 .rules li::before{color:#7a2383}
+  .pay.pay4 .send{background:linear-gradient(90deg,#8c3494,#d04fdc);border:1px solid #fff6}
+  .pay4 .lang4{position:absolute;left:10px;top:11px;display:grid;grid-template-columns:54px 54px;padding:3px;border-radius:30px;border:1px solid #e9a8f2;background:#2b0833;box-shadow:0 4px 12px #0007,inset 0 1px 4px #0009}
+  .pay4 .lang4::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:54px;border-radius:30px;background:linear-gradient(135deg,#fff,#e9a8f2);transition:transform .25s}
+  .pay4 .lang4:has([data-l=en].on)::before{transform:translateX(54px)}
+  .pay.pay4 .lang4 button{position:relative;border:0;background:none;color:#ecd3f0;padding:6px 0;font-size:12px;font-weight:700}
+  .pay.pay4 .lang4 button.on{color:#5a1a66}`;
+  document.head.appendChild(css);
+
+  const num = PAY.numbers.Rocket, amt = PAY.amount;
+  const text = {
+    bn: {
+      title: "রকেটের মাধ্যমে পেমেন্ট করুন", sub: "নিচের তথ্য অনুযায়ী পেমেন্ট সম্পন্ন করুন",
+      numL: "পেমেন্ট নাম্বার (Rocket)", amtL: "পেমেন্ট অ্যামাউন্ট", ph: "এখানে Transaction ID লিখুন",
+      drop: "📷 Screenshot পাঠান (gallery থেকে বাছুন)", dial: "📞 *322# ডায়াল করুন ›", how: "পেমেন্ট করার নিয়ম",
+      need: "Transaction ID দিন এবং screenshot যোগ করুন",
+      done: "এখনো পাঠানো হয়নি। Telegram-এ তথ্যটি paste করে <b>screenshot পাঠান</b>।",
+      steps: ["<em>*322#</em> ডায়াল করুন অথবা Rocket অ্যাপ খুলুন", "<em>Send Money</em> নির্বাচন করুন", "উপরের Rocket নাম্বারটি দিন", `টাকার পরিমাণ <em>৳${amt}</em> দিন`, "Rocket PIN দিয়ে পেমেন্ট নিশ্চিত করুন", "SMS থেকে <em>Transaction ID</em> কপি করুন", "উপরের বক্সে Transaction ID দিন, screenshot যোগ করে <em>VERIFY</em> করুন"]
+    },
+    en: {
+      title: "Pay with Rocket", sub: "Complete your payment using the details below",
+      numL: "Payment number (Rocket)", amtL: "Payment amount", ph: "Enter Transaction ID",
+      drop: "📷 Upload screenshot (choose from gallery)", dial: "📞 Dial *322# ›", how: "How to pay",
+      need: "Enter your Transaction ID and add the screenshot",
+      done: "Not sent yet. Paste the details in Telegram and <b>send the screenshot</b>.",
+      steps: ["Dial <em>*322#</em> or open the Rocket app", "Select <em>Send Money</em>", "Enter the Rocket number above", `Enter the amount: <em>৳${amt}</em>`, "Confirm with your Rocket PIN", "Copy the <em>Transaction ID</em> from the SMS", "Enter the Transaction ID above, add the screenshot and tap <em>VERIFY</em>"]
+    }
+  };
+
+  const rk = document.createElement("div");
+  rk.className = "pay-bg";
+  rk.style.zIndex = 10000;
+  rk.innerHTML = `<div class="pay pay2 pay4" role="dialog" aria-modal="true" aria-label="Rocket Payment">
+    <button class="x" aria-label="Close">×</button>
+    <div class="lang4"><button data-l="bn" class="on">বাংলা</button><button data-l="en">EN</button></div>
+    <div class="brand" style="margin-top:36px">${typeof IMG !== "undefined" ? `<img src="${IMG.Rocket}" alt="Rocket">` : "Rocket"}</div>
+    <h3 data-t="title"></h3><p class="sub" data-t="sub"></p>
+    <div class="box"><span class="ic">📞</span>
+      <div class="info"><small data-t="numL"></small><b>${num || "Number not added yet"}</b></div>
+      <button class="copy c-num" ${num ? "" : "hidden"}>Copy</button></div>
+    <div class="box"><span class="ic">💰</span>
+      <div class="info"><small data-t="amtL"></small><b class="gold">৳${amt}</b></div>
+      <button class="copy c-amt">Copy</button></div>
+    <div class="box"><span class="ic">#</span>
+      <div class="info"><input type="text" class="t2" aria-label="Transaction ID"></div></div>
+    <button class="drop d2" data-t="drop"></button>
+    <input type="file" class="f2" accept="image/*" hidden>
+    <a class="dial" href="tel:*322%23" data-t="dial"></a>
+    <div class="title" data-t="how"></div>
+    <ol class="rules"></ol>
+    <button class="send v2">✔ VERIFY</button>
+    <div class="msg m2"></div></div>`;
+  document.body.appendChild(rk);
+
+  const q = s => rk.querySelector(s);
+  const say = t => q(".m2").textContent = t;
+  let lang = "bn";
+  function set(l) {
+    lang = l;
+    rk.querySelectorAll("[data-t]").forEach(e => {
+      if (!e.querySelector("img")) e.innerHTML = text[l][e.dataset.t];
+    });
+    q(".t2").placeholder = text[l].ph;
+    q(".rules").innerHTML = text[l].steps.map(s => `<li><span>${s}</span></li>`).join("");
+    rk.querySelectorAll("[data-l]").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+    say("");
+  }
+  set("bn");
+  rk.querySelectorAll("[data-l]").forEach(b => b.onclick = () => set(b.dataset.l));
+
+  const doCopy = (t, label) => copy(t).then(() => say(label + " copied"), () => say("Could not copy. Write it down."));
+  q(".c-num").onclick = () => doCopy(num, "Number");
+  q(".c-amt").onclick = () => doCopy(String(amt), "Amount");
+  q(".d2").onclick = () => q(".f2").click();
+  q(".f2").onchange = () => {
+    const f = q(".f2").files[0];
+    if (f) q(".d2").innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Screenshot">`;
+  };
+  q(".v2").onclick = () => {
+    const id = q(".t2").value.trim();
+    if (!id || !q(".f2").files.length) { say(text[lang].need); return; }
+    copy(`${PAY.invoice} | Rocket | ৳${amt} | TrxID: ${id}`).catch(() => {});
+    q(".m2").innerHTML = `${text[lang].done}<br><a href="${PAY.telegram}" target="_blank" rel="noopener" style="color:#fff">Open Telegram</a>`;
+    q(".m2").scrollIntoView({ block: "nearest" });
+  };
+
+  // Rocket লোগো, অথবা Rocket সিলেক্ট রেখে Pay Securely চাপলে খুলবে
+  document.addEventListener("click", e => {
+    const logo = e.target.closest('.pay [data-m="Rocket"]');
+    const pay = e.target.closest(".pay:not(.pay2) .send");
+    if (logo || (pay && pay.closest(".pay").querySelector('[data-m="Rocket"].sel'))) {
+      if (pay) pay.closest(".pay").querySelector(".msg").textContent = "";
+      say(""); rk.classList.add("on");
+    }
+  });
+  const close = () => rk.classList.remove("on");
+  rk.addEventListener("click", e => { if (e.target === rk || e.target.closest(".x")) close(); });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && rk.classList.contains("on")) { e.stopPropagation(); close(); }
+  }, true);
+})();
 
