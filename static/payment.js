@@ -203,3 +203,101 @@ const PAY = {
     if (e.key === "Escape" && bk.classList.contains("on")) { e.stopPropagation(); close2(); }
   }, true);
 })();
+/* ===== Nagad পপ-আপ (add-on) =====
+   ফাইলের একদম শেষে, bKash add-on-এর পরে পেস্ট করুন */
+(function () {
+  const copy = t => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject();
+  const css3 = document.createElement("style");
+  css3.textContent = `
+  .pay.pay3{border-color:#f7941d;background:linear-gradient(165deg,#d4141c,#a80c12 45%,#6e060a);box-shadow:0 0 40px #ee1c2588}
+  .pay3 .brand{color:#ee1c25}
+  .pay3 .sub,.pay3 .info small{color:#ffe3d6}
+  .pay3 .x{border-color:#ffffff88}
+  .pay3 .box,.pay3 .rules li{border-color:#ffffff40;background:#ffffff14}
+  .pay3 .ic{background:#f7941d}
+  .pay.pay3 .copy{background:#fff;color:#c4121a}
+  .pay.pay3 input[type=text]{background:#fff;color:#222;border-color:#f7941d}
+  .pay.pay3 .drop{border-color:#ffc85c}
+  .pay3 .dial{border-color:#f7941d;color:#c4121a;box-shadow:0 0 16px #f7941d}
+  .pay3 .rules{grid-template-columns:1fr}
+  .pay3 .rules li{font-size:14px;line-height:1.6}
+  .pay3 .rules li::before{color:#c4121a}
+  .pay3 .rules em{color:#ffe08a}
+  .pay.pay3 .send{background:linear-gradient(90deg,#f7941d,#ee1c25);border:1px solid #fff6}`;
+  document.head.appendChild(css3);
+
+  const num = PAY.numbers.Nagad;
+  const ng = document.createElement("div");
+  ng.className = "pay-bg";
+  ng.style.zIndex = 10000;
+  ng.innerHTML = `<div class="pay pay2 pay3" role="dialog" aria-modal="true" aria-label="Nagad Payment">
+    <button class="x" aria-label="Close">×</button>
+    <div class="brand">${typeof IMG !== "undefined" ? `<img src="${IMG.Nagad}" alt="Nagad">` : "Nagad"}</div>
+    <h3>নগদের মাধ্যমে পেমেন্ট করুন</h3>
+    <p class="sub">নিচের তথ্য অনুযায়ী পেমেন্ট সম্পন্ন করুন</p>
+
+    <div class="box"><span class="ic">📞</span>
+      <div class="info"><small>পেমেন্ট নাম্বার (Nagad)</small><b>${num || "Number not added yet"}</b></div>
+      <button class="copy c-num" ${num ? "" : "hidden"}>Copy</button></div>
+
+    <div class="box"><span class="ic">💰</span>
+      <div class="info"><small>টাকার পরিমাণ</small><b class="gold">৳${PAY.amount}</b></div>
+      <button class="copy c-amt">Copy</button></div>
+
+    <div class="box"><span class="ic">#</span>
+      <div class="info"><input type="text" class="t2" placeholder="ট্রান্সজেকশন আইডি দিন" aria-label="Transaction ID"></div></div>
+
+    <button class="drop d2">📷 Screenshot পাঠান (gallery থেকে বাছুন)</button>
+    <input type="file" class="f2" accept="image/*" hidden>
+
+    <a class="dial" href="tel:*167%23">📞 *167# ডায়াল করুন</a>
+
+    <div class="title">পেমেন্ট করার নিয়ম</div>
+    <ol class="rules">
+      <li><span><em>*167#</em> ডায়াল করে আপনার NAGAD মোবাইল মেনুতে যান অথবা NAGAD অ্যাপে যান।</span></li>
+      <li><span><em>"Send Money"</em> -এ ক্লিক করুন।</span></li>
+      <li><span>প্রাপক নম্বর হিসেবে এই নম্বরটি লিখুনঃ <em>${num || "Number not added yet"}</em></span></li>
+      <li><span>টাকার পরিমাণঃ <em>৳${PAY.amount}</em></span></li>
+      <li><span>নিশ্চিত করতে এখন আপনার NAGAD মোবাইল মেনু পিন লিখুন।</span></li>
+      <li><span>সবকিছু ঠিক থাকলে, আপনি NAGAD থেকে একটি নিশ্চিতকরণ বার্তা পাবেন।</span></li>
+      <li><span>এখন উপরের বক্সে আপনার <em>Transaction ID</em> দিন এবং নিচের <em>VERIFY</em> বাটনে ক্লিক করুন।</span></li>
+    </ol>
+
+    <button class="send v2">VERIFY</button>
+    <div class="msg m2"></div></div>`;
+  document.body.appendChild(ng);
+
+  const q = s => ng.querySelector(s);
+  const say = t => q(".m2").textContent = t;
+  const doCopy = (t, label) => copy(t).then(() => say(label + " copied"), () => say("Could not copy. Write it down."));
+  q(".c-num").onclick = () => doCopy(num, "Number");
+  q(".c-amt").onclick = () => doCopy(String(PAY.amount), "Amount");
+  q(".d2").onclick = () => q(".f2").click();
+  q(".f2").onchange = () => {
+    const f = q(".f2").files[0];
+    if (f) q(".d2").innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Screenshot">`;
+  };
+  q(".v2").onclick = () => {
+    const id = q(".t2").value.trim();
+    if (!id || !q(".f2").files.length) { say("Transaction ID দিন এবং screenshot যোগ করুন"); return; }
+    copy(`${PAY.invoice} | Nagad | ৳${PAY.amount} | TrxID: ${id}`).catch(() => {});
+    q(".m2").innerHTML = `এখনো পাঠানো হয়নি। Telegram-এ তথ্যটি paste করে <b>screenshot পাঠান</b>।<br><a href="${PAY.telegram}" target="_blank" rel="noopener" style="color:#fff">Open Telegram</a>`;
+    q(".m2").scrollIntoView({ block: "nearest" });
+  };
+
+  // Nagad লোগো, অথবা Nagad সিলেক্ট রেখে Pay Securely চাপলে খুলবে
+  document.addEventListener("click", e => {
+    const logo = e.target.closest('.pay [data-m="Nagad"]');
+    const pay = e.target.closest(".pay:not(.pay2) .send");
+    if (logo || (pay && pay.closest(".pay").querySelector('[data-m="Nagad"].sel'))) {
+      if (pay) pay.closest(".pay").querySelector(".msg").textContent = "";
+      say(""); ng.classList.add("on");
+    }
+  });
+  const close3 = () => ng.classList.remove("on");
+  ng.addEventListener("click", e => { if (e.target === ng || e.target.closest(".x")) close3(); });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && ng.classList.contains("on")) { e.stopPropagation(); close3(); }
+  }, true);
+})();
+
