@@ -119,27 +119,19 @@ document.addEventListener('visibilitychange',go);})();
 <script src="static/payment.js"></script>
  <script>
 (function(){
-  const VIDEO_LINK = ""; // https://yourimageshare.com/ib/hwZbtDyV92.gif
-
   const rows = document.querySelectorAll('.vids');
   if (!rows.length) return;
 
   const box = document.createElement('div');
-  box.style.cssText = 'width:240px;height:240px;margin:22px auto 0;border:2px solid #e11d48;border-radius:18px;overflow:hidden;box-shadow:0 0 16px #e11d4880;background:#1c0b12';
+  box.style.cssText = 'height:240px;margin:22px 16px 0;border:2px solid #e11d48;border-radius:18px;overflow:hidden;box-shadow:0 0 16px #e11d4880;background:#1c0b12';
 
-  const v = document.createElement('video');
-  v.autoplay = v.loop = v.playsInline = true;
-  v.muted = v.defaultMuted = true;
-  v.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
-  if (VIDEO_LINK) v.src = VIDEO_LINK;
+  const img = document.createElement('img');
+  img.src = 'https://yourimageshare.com/ib/hwZbtDyV92.gif';
+  img.alt = '';
+  img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
 
-  box.appendChild(v);
+  box.appendChild(img);
   rows[rows.length - 1].after(box);
-
-  const play = () => { if (v.src && v.paused) v.play().catch(() => {}); };
-  play();
-  addEventListener('touchstart', play, {passive:true});
-  addEventListener('click', play);
 })();
 </script>
 </body></html>
