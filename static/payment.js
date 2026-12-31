@@ -51,7 +51,7 @@ const PAY = {
   .pay .send{width:100%;padding:15px;border:0;border-radius:14px;color:#fff;font-size:18px;font-weight:700;background:linear-gradient(90deg,#ff0f6c,#ea1fd0,#ff7a00)}
   .pay .msg{margin-top:8px;font-size:14px;color:#ffd166}.pay .msg:empty{display:none}
   .pay .safe{margin-top:12px;font-size:13px;color:#c9aebb}
-  .pay:not(.pay2) .num,.pay:not(.pay2) label,.pay:not(.pay2) .drop{display:none!important}`;
+  .pay:not(.pay2) .num,.pay:not(.pay2) label,.pay:not(.pay2) .drop,.pay:not(.pay2) input[type=text],.pay:not(.pay2) .inv{display:none!important}`;
   document.head.appendChild(css);
 
   const bg = document.createElement("div");
