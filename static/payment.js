@@ -4,7 +4,7 @@ const PAY = {
   invoice: "zinf_inv" + Math.floor(100000 + Math.random() * 900000),
   telegram: "https://t.me/ALVEE_BD",
   logo: "https://raw.githubusercontent.com/alveebd11-ctrl/Website-/refs/heads/main/Picsart_26-12-29_23-46-29-199.png",
-  numbers: { bKash: "", Nagad: "", Rocket: "", Upay: "" }   // যেমন "01XXXXXXXXX"
+    numbers: window.PAY_NUMBERS || { bKash: "", Nagad: "", Rocket: "", Upay: "" }
 };
 (function () {
  
