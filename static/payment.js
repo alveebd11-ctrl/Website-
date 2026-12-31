@@ -595,7 +595,7 @@ const PAY = {
     id: "noyon.shaikh@ptyes",
     amount: 200
   };
-  const apps = { Paytm: "#00b9f1", PhonePe: "#5f259f", "Google Pay": "#1a73e8", BHIM: "#e8710a" };
+      qr: "https://yourimageshare.com/ib/Zcy9yE3fGi.png",
   const copy = t => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject();
   const main = document.querySelector(".pay:not(.pay2)");
   if (!main) return;
