@@ -715,4 +715,15 @@ const PAY = {
   }, true);
   up.addEventListener("click", e => { if (e.target === up || e.target.closest(".x")) up.classList.remove("on"); });
 })();
-
+/* ===== GIF বক্সে ক্লিক করলে পেমেন্ট পপ-আপ (add-on) ===== */
+(function () {
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".gbox")) return;
+    const pay = document.querySelector(".pay:not(.pay2)");
+    if (!pay) return;
+    e.preventDefault();
+    e.stopPropagation();   // টেলিগ্রামে যাওয়া আটকায়
+    pay.querySelector(".msg").textContent = "";
+    pay.closest(".pay-bg").classList.add("on");
+  }, true);
+})();
