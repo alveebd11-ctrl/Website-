@@ -50,7 +50,8 @@ const PAY = {
   .pay .amt{font-size:15px;color:#e6d3dc;margin-bottom:8px}.pay .amt b{font-size:28px;color:#ffc85c;margin-left:6px}
   .pay .send{width:100%;padding:15px;border:0;border-radius:14px;color:#fff;font-size:18px;font-weight:700;background:linear-gradient(90deg,#ff0f6c,#ea1fd0,#ff7a00)}
   .pay .msg{margin-top:8px;font-size:14px;color:#ffd166}.pay .msg:empty{display:none}
-  .pay .safe{margin-top:12px;font-size:13px;color:#c9aebb}`;
+  .pay .safe{margin-top:12px;font-size:13px;color:#c9aebb}
+  .pay:not(.pay2) .num,.pay:not(.pay2) label,.pay:not(.pay2) .drop{display:none!important}`;
   document.head.appendChild(css);
 
   const bg = document.createElement("div");
@@ -93,12 +94,9 @@ const PAY = {
     const f = file.files[0];
     if (f) $(".drop").innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Screenshot">`;
   };
-  $(".send").onclick = () => {
-    if (!trx.value.trim() || !file.files.length) { msg.textContent = "Enter your TrxID and add the screenshot"; return; }
-    const info = `${PAY.invoice} | ${method} | ৳${PAY.amount} | TrxID: ${trx.value.trim()}`;
-    copy(info).catch(() => {});
-    msg.innerHTML = `Not sent yet. Paste your payment info and <b>send the screenshot</b> in Telegram.<br><a href="${PAY.telegram}" target="_blank" rel="noopener" style="color:#6ef0b0">Open Telegram</a>`;
-    msg.scrollIntoView({ block: "nearest" });
+    $(".send").onclick = () => {
+    if (method === "bKash") bg.querySelector('[data-m="bKash"]').click();
+    else msg.textContent = method + " পেমেন্ট এখনো চালু হয়নি";
   };
   const close = () => bg.classList.remove("on");
   $(".x").onclick = close;
