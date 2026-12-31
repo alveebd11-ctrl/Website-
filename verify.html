@@ -164,18 +164,18 @@ document.addEventListener('visibilitychange',go);})();
 </script>
  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@800&display=swap" rel="stylesheet">
 <style>
-.adbox{margin:16px 16px 0;overflow:hidden;border:2px solid #e11d48;border-radius:18px;background:#22111a;box-shadow:0 0 16px #e11d4880;cursor:pointer}
-.admedia{position:relative;aspect-ratio:16/9;overflow:hidden}
-.admedia img{width:100%;height:100%;object-fit:cover;display:block}
-.adtag{position:absolute;top:0;right:0;z-index:4;background:linear-gradient(100deg,#ffe259,#ffa751);color:#2a0a00;font-size:13px;font-weight:700;padding:5px 14px 6px 18px;border-radius:0 0 0 18px}
-.adbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #4a2833}
-.adbar>img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#12060c}
-.adinfo{flex:1;min-width:0}
-.adinfo b{display:block;font-size:16px}
-.adinfo small{font-size:12px;color:#bbb}
-.adinfo em{font-style:normal;font-weight:700;font-size:11px;background:#f5c35a;color:#222;border-radius:4px;padding:0 5px;margin-right:6px}
-.adbtn{flex:none;border:0;border-radius:6px;background:#ffc400;color:#1a0800;font:700 16px 'Hind Siliguri',sans-serif;padding:9px 16px;cursor:pointer;animation:adp 1.4s ease-in-out infinite}
-@keyframes adp{50%{transform:scale(1.07);box-shadow:0 0 16px #ffc400}}
+.vbox{margin:16px 16px 0;overflow:hidden;border:2px solid #e11d48;border-radius:18px;background:#22111a;box-shadow:0 0 16px #e11d4880}
+.vmedia{position:relative;aspect-ratio:16/9;overflow:hidden}
+.vmedia img{width:100%;height:100%;object-fit:cover;display:block}
+.vtag{position:absolute;top:0;right:0;z-index:4;background:linear-gradient(100deg,#ffe259,#ffa751);color:#2a0a00;font-size:13px;font-weight:700;padding:5px 14px 6px 18px;border-radius:0 0 0 18px}
+.vbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #4a2833}
+.vbar>img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#12060c}
+.vinfo{flex:1;min-width:0}
+.vinfo b{display:block;font-size:16px}
+.vinfo small{font-size:12px;color:#bbb}
+.vinfo em{font-style:normal;font-weight:700;font-size:11px;background:#f5c35a;color:#222;border-radius:4px;padding:0 5px;margin-right:6px}
+.vbtn{flex:none;border:0;border-radius:6px;background:#ffc400;color:#1a0800;font:700 16px 'Hind Siliguri',sans-serif;padding:9px 16px;cursor:pointer;animation:vp 1.4s ease-in-out infinite}
+@keyframes vp{50%{transform:scale(1.07);box-shadow:0 0 16px #ffc400}}
 .fly,.run{position:absolute;z-index:3;pointer-events:none;font-family:'Baloo Da 2',sans-serif;font-weight:800;text-shadow:0 2px 0 #b0002a,0 4px 10px #000}
 .fly{left:0;right:0;top:28%;padding:0 40px;text-align:center;font-size:25px;line-height:1.3;opacity:0}
 .fly1{color:#ffe600}
@@ -183,6 +183,19 @@ document.addEventListener('visibilitychange',go);})();
 .run{bottom:6px;white-space:nowrap;font-size:19px;color:#ffd166;animation:run 35s linear infinite reverse}
 @keyframes run{from{left:0;transform:translateX(-100%)}to{left:100%;transform:none}}
 </style>
+
+<div class="vbox">
+  <div class="vmedia">
+    <img src="https://yourimageshare.com/ib/kR4d5wG7HO.gif" alt="">
+    <span class="vtag">★ PREMIUM</span>
+  </div>
+  <div class="vbar">
+    <img src="https://raw.githubusercontent.com/alveebd11-ctrl/Website-/refs/heads/main/Picsart_26-12-29_23-46-29-199.png" alt="">
+    <div class="vinfo"><b>Night Stories VIP</b><small><em>Ad</em>Premium Collection</small></div>
+    <button class="vbtn">Get VIP</button>
+  </div>
+</div>
+
 <script>
 (function(){
   /* ===== এখানে আপনার লেখা বসান ===== */
@@ -197,19 +210,17 @@ document.addEventListener('visibilitychange',go);})();
 🚀 এখনই কিনে নিন আপনার VIP Membership!
 💖 Enjoy The Best Premium Experience!`;
   /* ================================= */
-  const ad=document.createElement('div');
-  ad.className='adbox';
-  ad.innerHTML='<div class="admedia"><img src="https://yourimageshare.com/ib/kR4d5wG7HO.gif" alt=""><span class="adtag">★ PREMIUM</span></div><div class="adbar"><img alt=""><div class="adinfo"><b>Night Stories VIP</b><small><em>Ad</em>Premium Collection</small></div><button class="adbtn">Get VIP</button></div>';
-  ad.querySelector('.adbar img').src=document.querySelector('header img').src;
-  ad.querySelector('.adbtn').onclick=()=>{
-  const pay=document.querySelector('.pay:not(.pay2)');
-  if(!pay) return;
-  pay.querySelector('.msg').textContent='';
-  pay.closest('.pay-bg').classList.add('on');
-};
-  document.querySelector('header').after(ad);
+  const box=document.querySelector('.vbox');
+  document.querySelector('header').after(box);
 
-  const media=ad.querySelector('.admedia');
+  box.querySelector('.vbtn').onclick=()=>{
+    const pay=document.querySelector('.pay:not(.pay2)');
+    if(!pay) return;
+    pay.querySelector('.msg').textContent='';
+    pay.closest('.pay-bg').classList.add('on');
+  };
+
+  const media=box.querySelector('.vmedia');
   const add=(cls,text)=>{const d=document.createElement('div');d.className=cls;d.textContent=text;media.appendChild(d);return d};
   const a=add('fly fly1',TEXT1), b=add('fly fly2',TEXT2);
   add('run',TEXT3);
