@@ -219,8 +219,8 @@ const PAY = {
   .pay.pay3 input[type=text]{background:#fff;color:#222;border-color:#f7941d}
   .pay.pay3 .drop{border-color:#ffc85c}
   .pay3 .dial{border-color:#f7941d;color:#c4121a;box-shadow:0 0 16px #f7941d}
-  .pay3 .rules{grid-template-columns:1fr}
-  .pay3 .rules li{font-size:14px;line-height:1.6}
+  .pay3 .rules{grid-template-columns:1fr 1fr}
+  .pay3 .rules li{font-size:12.5px;line-height:1.5}
   .pay3 .rules li::before{color:#c4121a}
   .pay3 .rules em{color:#ffe08a}
   .pay.pay3 .send{background:linear-gradient(90deg,#f7941d,#ee1c25);border:1px solid #fff6}`;
