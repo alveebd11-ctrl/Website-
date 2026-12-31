@@ -727,3 +727,14 @@ const PAY = {
     pay.closest(".pay-bg").classList.add("on");
   }, true);
 })();
+/* ===== Admin Telegram পরিবর্তন (add-on) ===== */
+(function () {
+  const link = "https://t.me/Mr_Professor_Lord";
+
+  // Verify-এর পরের "Open Telegram" লিংক
+  PAY.telegram = link;
+
+  // Contact Support, Contact Admin ইত্যাদি
+  document.querySelectorAll('a[href*="t.me/ALVEE_BD"]')
+    .forEach(a => a.href = link);
+})();
