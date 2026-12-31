@@ -220,8 +220,8 @@ const PAY = {
   .pay.pay3 .drop{border-color:#ffc85c}
   .pay3 .dial{border-color:#f7941d;color:#c4121a;box-shadow:0 0 16px #f7941d}
   .pay3 .rules{grid-template-columns:1fr 1fr}
-  .pay3 .rules li{font-size:12.5px;line-height:1.5}
-  .pay3 .rules li::before{color:#c4121a}
+  .pay3 .rules li{font-size:11px;line-height:1.35;padding:5px 6px;gap:6px}
+  .pay3 .rules li::before{color:#c4121a;width:18px;height:18px;line-height:18px}
   .pay3 .rules em{color:#ffe08a}
   .pay.pay3 .send{background:linear-gradient(90deg,#f7941d,#ee1c25);border:1px solid #fff6}`;
   document.head.appendChild(css3);
