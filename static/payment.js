@@ -300,4 +300,63 @@ const PAY = {
     if (e.key === "Escape" && ng.classList.contains("on")) { e.stopPropagation(); close3(); }
   }, true);
 })();
+/* ===== Nagad ভাষা বাটন (add-on) =====
+   ফাইলের একদম শেষে, Nagad add-on-এর পরে পেস্ট করুন */
+(function () {
+  const box = document.querySelector(".pay3");
+  if (!box) return;
+  const style = document.createElement("style");
+  style.textContent = `
+  .pay3 .lang{position:absolute;left:10px;top:11px;display:grid;grid-template-columns:54px 54px;padding:3px;border-radius:30px;border:1px solid #ffd27a;background:linear-gradient(180deg,#5c0307,#8f0a10);box-shadow:0 4px 12px #0007,inset 0 1px 4px #0009}
+  .pay3 .lang::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:54px;border-radius:30px;background:linear-gradient(135deg,#fff3c4,#ffc85c 55%,#f7941d);box-shadow:0 2px 6px #0008;transition:transform .25s}
+  .pay3 .lang:has([data-l=en].on)::before{transform:translateX(54px)}
+  .pay.pay3 .lang button{position:relative;border:0;background:none;color:#ffe3d6;padding:6px 0;font-size:12px;font-weight:700;transition:color .25s}
+  .pay.pay3 .lang button.on{color:#7a0509}`;
+  document.head.appendChild(style);
+
+  const sw = document.createElement("div");
+  sw.className = "lang";
+  sw.innerHTML = `<button data-l="bn" class="on">বাংলা</button><button data-l="en">EN</button>`;
+  box.appendChild(sw);
+
+  const all = s => [...box.querySelectorAll(s)];
+  const els = [...all("h3, .sub, .info small, .dial, .title"), ...all(".rules li span")];
+  const bn = els.map(e => e.innerHTML);
+  const num = PAY.numbers.Nagad || "Number not added yet";
+  const en = [
+    "Pay with Nagad",
+    "Complete your payment using the details below",
+    "Payment number (Nagad)",
+    "Amount",
+    "📞 Dial *167#",
+    "How to pay",
+    "Dial <em>*167#</em> to open your NAGAD mobile menu, or open the NAGAD app.",
+    'Tap <em>"Send Money"</em>.',
+    `Enter this number as the recipient: <em>${num}</em>`,
+    `Amount: <em>৳${PAY.amount}</em>`,
+    "To confirm, enter your NAGAD mobile menu PIN.",
+    "If everything is correct, you will get a confirmation message from NAGAD.",
+    "Now enter your <em>Transaction ID</em> in the box above and tap <em>VERIFY</em> below."
+  ];
+  const input = box.querySelector(".t2"), drop = box.querySelector(".d2"), msg = box.querySelector(".m2");
+  let lang = "bn";
+
+  function set(l) {
+    lang = l;
+    els.forEach((e, i) => e.innerHTML = l === "en" ? en[i] : bn[i]);
+    input.placeholder = l === "en" ? "Enter Transaction ID" : "ট্রান্সজেকশন আইডি দিন";
+    if (!drop.querySelector("img")) drop.textContent = l === "en" ? "📷 Upload screenshot (choose from gallery)" : "📷 Screenshot পাঠান (gallery থেকে বাছুন)";
+    msg.textContent = "";
+    sw.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  }
+  sw.querySelectorAll("button").forEach(b => b.onclick = () => set(b.dataset.l));
+
+  const verify = box.querySelector(".v2"), old = verify.onclick;
+  verify.onclick = () => {
+    old();
+    if (lang !== "en") return;
+    if (!input.value.trim() || !box.querySelector(".f2").files.length) msg.textContent = "Enter your Transaction ID and add the screenshot";
+    else msg.innerHTML = `Not sent yet. Paste the details in Telegram and <b>send the screenshot</b>.<br><a href="${PAY.telegram}" target="_blank" rel="noopener" style="color:#fff">Open Telegram</a>`;
+  };
+})();
 
