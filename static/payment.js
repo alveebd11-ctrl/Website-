@@ -587,4 +587,131 @@ const PAY = {
     d.classList.add("on");
   });
 })();
+/* ===== India (UPI) add-on =====
+   ফাইলের একদম শেষে পেস্ট করুন */
+(function () {
+  const UPI = {
+    qr: "static/upi-qr.jpg",            // এখানে আপনার QR ছবির link বসান
+    id: "noyon.shaikh@ptyes",
+    amount: 200
+  };
+  const apps = { Paytm: "#00b9f1", PhonePe: "#5f259f", "Google Pay": "#1a73e8", BHIM: "#e8710a" };
+  const copy = t => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject();
+  const main = document.querySelector(".pay:not(.pay2)");
+  if (!main) return;
+
+  const css = document.createElement("style");
+  css.textContent = `
+  .pay .cc{display:grid;grid-template-columns:1fr 1fr;position:relative;padding:5px;margin-bottom:12px;border-radius:40px;background:#f2f4f7}
+  .pay .cc::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:40px;background:#2563eb;box-shadow:0 4px 12px #2563eb66;transition:transform .25s}
+  .pay .cc.in::before{transform:translateX(100%)}
+  .pay .cc button{position:relative;border:0;background:none;padding:10px;font-size:15px;font-weight:700;color:#6b7280}
+  .pay .cc button.on{color:#fff}
+  .pay .upi-grid .m{font-weight:700}
+  .pay.pay5{border-color:#00baf2;background:linear-gradient(165deg,#00a6e0,#012b72 40%,#01153d);box-shadow:0 0 40px #00baf288}
+  .pay5 .box,.pay5 .rules li{border-color:#ffffff40;background:#ffffff14}
+  .pay5 .sub,.pay5 .info small{color:#d5ecff}
+  .pay5 .ic{background:#00baf2}
+  .pay.pay5 .copy{background:#fff;color:#012b72}
+  .pay5 .qr{display:block;width:100%;max-width:240px;margin:0 auto 12px;border-radius:16px;background:#fff;padding:6px}
+  .pay.pay5 input[type=text]{background:#fff;color:#222;border-color:#00baf2}
+  .pay.pay5 .drop{border-color:#ff9933}
+  .pay5 .rules li::before{color:#012b72}
+  .pay.pay5 .send{background:linear-gradient(90deg,#ff7a00,#138808)}
+  .pay5 .lang5{position:absolute;left:10px;top:12px;display:flex;border:1px solid #fff8;border-radius:20px;overflow:hidden}
+  .pay.pay5 .lang5 button{border:0;background:#0004;color:#fff;padding:5px 9px;font-size:12px;font-weight:700}
+  .pay.pay5 .lang5 button.on{background:#fff;color:#012b72}`;
+  document.head.appendChild(css);
+
+  const bd = main.querySelector(".grid");
+  const sw = document.createElement("div");
+  sw.className = "cc";
+  sw.innerHTML = `<button data-c="bd" class="on">BDT</button><button data-c="in">INDIA</button>`;
+  bd.before(sw);
+  const grid = document.createElement("div");
+  grid.className = "grid upi-grid";
+  grid.hidden = true;
+  grid.innerHTML = Object.entries(apps).map(([n, c]) => `<button class="m" data-u="${n}" style="color:${c}">${n}</button>`).join("");
+  bd.after(grid);
+
+  let india = false, app = "Paytm";
+  sw.querySelectorAll("button").forEach(b => b.onclick = () => {
+    india = b.dataset.c === "in";
+    sw.classList.toggle("in", india);
+    sw.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    bd.style.display = india ? "none" : "";
+    grid.hidden = !india;
+    main.querySelector(".amt b").textContent = india ? "₹" + UPI.amount : "৳" + PAY.amount;
+    main.querySelector(".msg").textContent = "";
+  });
+
+  const text = {
+    bn: { title: "UPI দিয়ে পেমেন্ট করুন", sub: "QR scan করুন অথবা UPI ID কপি করুন", id: "UPI ID", amt: "পেমেন্ট অ্যামাউন্ট", ph: "১২ ডিজিটের UTR নাম্বার লিখুন", drop: "📷 Screenshot পাঠান (gallery থেকে বাছুন)", how: "পেমেন্ট করার নিয়ম", need: "১২ ডিজিটের UTR দিন এবং screenshot যোগ করুন",
+      steps: ["UPI অ্যাপ খুলুন", "QR scan করুন বা UPI ID দিন", `<b>₹${UPI.amount}</b> পাঠান`, "UTR নাম্বার কপি করুন", "উপরের বক্সে UTR দিন", "Screenshot যোগ করে VERIFY করুন"] },
+    en: { title: "Pay with UPI", sub: "Scan the QR or copy the UPI ID", id: "UPI ID", amt: "Payment amount", ph: "Enter the 12-digit UTR number", drop: "📷 Upload screenshot (choose from gallery)", how: "How to pay", need: "Enter the 12-digit UTR and add the screenshot",
+      steps: ["Open your UPI app", "Scan the QR or enter the UPI ID", `Send <b>₹${UPI.amount}</b>`, "Copy the UTR number", "Enter the UTR above", "Add the screenshot and tap VERIFY"] }
+  };
+
+  const up = document.createElement("div");
+  up.className = "pay-bg";
+  up.style.zIndex = 10000;
+  up.innerHTML = `<div class="pay pay2 pay5" role="dialog" aria-modal="true" aria-label="UPI Payment">
+    <button class="x" aria-label="Close">×</button>
+    <div class="lang5"><button data-l="bn" class="on">বাংলা</button><button data-l="en">EN</button></div>
+    <h3 style="margin-top:42px" data-t="title"></h3><p class="sub" data-t="sub"></p>
+    <img class="qr" src="${UPI.qr}" alt="UPI QR">
+    <div class="box"><div class="info"><small data-t="id"></small><b style="font-size:17px">${UPI.id}</b></div><button class="copy c-id">Copy</button></div>
+    <div class="box"><div class="info"><small data-t="amt"></small><b class="gold">₹${UPI.amount}</b></div><button class="copy c-amt">Copy</button></div>
+    <div class="box"><div class="info"><input type="text" class="t2" inputmode="numeric" maxlength="12" aria-label="UTR"></div></div>
+    <button class="drop d2" data-t="drop"></button>
+    <input type="file" class="f2" accept="image/*" hidden>
+    <div class="title" data-t="how"></div><ol class="rules"></ol>
+    <button class="send v-upi">✔ VERIFY</button>
+    <div class="msg m2"></div></div>`;
+  document.body.appendChild(up);
+
+  const q = s => up.querySelector(s);
+  const say = t => q(".m2").textContent = t;
+  let lang = "bn";
+  function set(l) {
+    lang = l;
+    up.querySelectorAll("[data-t]").forEach(e => { if (!e.querySelector("img")) e.textContent = text[l][e.dataset.t]; });
+    q(".t2").placeholder = text[l].ph;
+    q(".rules").innerHTML = text[l].steps.map(s => `<li><span>${s}</span></li>`).join("");
+    up.querySelectorAll("[data-l]").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+    say("");
+  }
+  set("bn");
+  up.querySelectorAll("[data-l]").forEach(b => b.onclick = () => set(b.dataset.l));
+  const doCopy = t => copy(t).then(() => say("Copied"), () => say("Could not copy"));
+  q(".c-id").onclick = () => doCopy(UPI.id);
+  q(".c-amt").onclick = () => doCopy(String(UPI.amount));
+  q(".d2").onclick = () => q(".f2").click();
+  q(".f2").onchange = () => {
+    const f = q(".f2").files[0];
+    if (f) q(".d2").innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Screenshot">`;
+  };
+
+  q(".v-upi").onclick = () => {
+    const utr = q(".t2").value.trim();
+    if (!/^\d{12}$/.test(utr) || !q(".f2").files.length) { say(text[lang].need); return; }
+    copy(`${PAY.invoice} | ${app} (UPI) | ₹${UPI.amount} | UTR: ${utr}`).catch(() => {});
+    const d = document.querySelector(".done-bg");
+    if (!d) { q(".m2").innerHTML = `এখনো যাচাই হয়নি। <a href="${PAY.telegram}" target="_blank" rel="noopener" style="color:#fff">Admin-কে পাঠান</a>`; return; }
+    d.querySelector(".sum").textContent = "₹" + UPI.amount;
+    d.querySelector(".logo").textContent = "📲";
+    d.querySelector(".name").textContent = app + " (UPI)";
+    d.querySelector(".time").textContent = new Date().toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" });
+    d.classList.add("on");
+  };
+
+  const open = () => { say(""); up.classList.add("on"); };
+  grid.querySelectorAll("[data-u]").forEach(b => b.onclick = () => { app = b.dataset.u; open(); });
+  document.addEventListener("click", e => {
+    if (india && e.target.closest(".pay:not(.pay2) .send")) { e.stopPropagation(); open(); }
+    const sum = document.querySelector(".done-bg .sum");
+    if (sum && e.target.closest(".v2")) sum.textContent = "৳" + PAY.amount;
+  }, true);
+  up.addEventListener("click", e => { if (e.target === up || e.target.closest(".x")) up.classList.remove("on"); });
+})();
 
