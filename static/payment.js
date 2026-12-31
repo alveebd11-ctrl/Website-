@@ -359,4 +359,62 @@ const PAY = {
     else msg.innerHTML = `Not sent yet. Paste the details in Telegram and <b>send the screenshot</b>.<br><a href="${PAY.telegram}" target="_blank" rel="noopener" style="color:#fff">Open Telegram</a>`;
   };
 })();
+/* ===== bKash ভাষা বাটন (add-on) =====
+   ফাইলের একদম শেষে পেস্ট করুন */
+(function () {
+  const box = document.querySelector(".pay2:not(.pay3)");
+  if (!box) return;
+  const style = document.createElement("style");
+  style.textContent = `
+  .pay2 .lang-bk{position:absolute;left:10px;top:11px;display:grid;grid-template-columns:54px 54px;padding:3px;border-radius:30px;border:1px solid #ff1f7a;background:linear-gradient(180deg,#16020c,#3a0521);box-shadow:0 4px 12px #0007,inset 0 1px 4px #0009}
+  .pay2 .lang-bk::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:54px;border-radius:30px;background:linear-gradient(135deg,#ff0f6c,#ea1fd0);box-shadow:0 0 10px #ff1f7a;transition:transform .25s}
+  .pay2 .lang-bk:has([data-l=en].on)::before{transform:translateX(54px)}
+  .pay.pay2 .lang-bk button{position:relative;border:0;background:none;color:#d9c3ce;padding:6px 0;font-size:12px;font-weight:700;transition:color .25s}
+  .pay.pay2 .lang-bk button.on{color:#fff}`;
+  document.head.appendChild(style);
+
+  const sw = document.createElement("div");
+  sw.className = "lang-bk";
+  sw.innerHTML = `<button data-l="bn" class="on">বাংলা</button><button data-l="en">EN</button>`;
+  box.appendChild(sw);
+
+  const all = s => [...box.querySelectorAll(s)];
+  const els = [...all("h3, .sub, .info small, .dial, .title"), ...all(".rules li span")];
+  const bn = els.map(e => e.innerHTML);
+  const en = [
+    "Pay with bKash",
+    "Complete your payment using the details below",
+    "Payment number (bKash)",
+    "Payment amount",
+    "📞 Dial *247# ›",
+    "How to pay",
+    "Dial <em>*247#</em>",
+    "Select <em>Send Money</em>",
+    "Send money to the number above",
+    `Enter the amount: <em>৳${PAY.amount}</em>`,
+    "Copy the <em>Transaction ID</em>",
+    "Enter the Transaction ID in the box above",
+    "Add the payment screenshot and tap VERIFY"
+  ];
+  const input = box.querySelector(".t2"), drop = box.querySelector(".d2"), msg = box.querySelector(".m2");
+  let lang = "bn";
+
+  function set(l) {
+    lang = l;
+    els.forEach((e, i) => e.innerHTML = l === "en" ? en[i] : bn[i]);
+    input.placeholder = l === "en" ? "Enter Transaction ID" : "এখানে Transaction ID লিখুন";
+    if (!drop.querySelector("img")) drop.textContent = l === "en" ? "📷 Upload screenshot (choose from gallery)" : "📷 Screenshot পাঠান (gallery থেকে বাছুন)";
+    msg.textContent = "";
+    sw.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  }
+  sw.querySelectorAll("button").forEach(b => b.onclick = () => set(b.dataset.l));
+
+  const verify = box.querySelector(".v2"), old = verify.onclick;
+  verify.onclick = () => {
+    old();
+    if (lang !== "en") return;
+    if (!input.value.trim() || !box.querySelector(".f2").files.length) msg.textContent = "Enter your Transaction ID and add the screenshot";
+    else msg.innerHTML = `Not sent yet. Paste the details in Telegram and <b>send the screenshot</b>.<br><a href="${PAY.telegram}" target="_blank" rel="noopener" style="color:#6ef0b0">Open Telegram</a>`;
+  };
+})();
 
