@@ -468,7 +468,22 @@ q("#popSave").onclick=async()=>{
   }catch(e){say("Not saved. "+e.message)}
 };
 </script>
-
-
+<script>
+(function () {
+  const input = document.querySelector('#popBox [data-file="mid"]');
+  const view = document.getElementById("popView");
+  if (!input || !view) return;
+  input.accept = "image/*,video/mp4,video/webm";
+  new MutationObserver(() => {
+    const img = view.querySelector("img.pic");
+    if (!img) return;
+    const v = document.createElement("video");
+    v.muted = v.autoplay = v.loop = v.playsInline = true;
+    v.className = "pic";
+    v.onloadedmetadata = () => img.replaceWith(v);
+    v.src = img.src;
+  }).observe(view, { childList: true });
+})();
+</script>
 </body>
 </html>
