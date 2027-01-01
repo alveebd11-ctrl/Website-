@@ -738,3 +738,100 @@ const PAY = {
   document.querySelectorAll('a[href*="t.me/ALVEE_BD"]')
     .forEach(a => a.href = link);
 })();
+/* ===== Admin থেকে নাম্বার, প্রাইস, UPI, QR (payment.js-এর একদম শেষে পেস্ট করুন) ===== */
+(async function () {
+  const PUBLIC = "/api/content"; // আপনার server-এর পাবলিক content লিংক
+  let pay;
+  try {
+    const r = await fetch(PUBLIC, { cache: "no-store" });
+    if (!r.ok) return console.warn("Payment settings not loaded:", r.status);
+    pay = (await r.json()).pay;
+  } catch (e) { return console.warn("Payment settings not loaded:", e); }
+  if (!pay) return;
+
+  const $ = s => document.querySelector(s);
+  const copy = t => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject();
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const oldAmt = PAY.amount;
+  if (+pay.amount > 0) PAY.amount = +pay.amount;
+
+  // পপ-আপের পুরোনো লেখা নতুন লেখা দিয়ে বদলায় (ভাষা বদলালেও)
+  function swap(root, pairs) {
+    const list = pairs.filter(([a, b]) => a !== b)
+      .map(([a, b]) => [new RegExp(esc(a) + "(?!\\d)", "g"), b]);
+    if (!root || !list.length) return;
+    const run = () => {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) {
+        const t = list.reduce((s, [re, b]) => s.replace(re, () => b), n.nodeValue);
+        if (t !== n.nodeValue) n.nodeValue = t;
+      }
+    };
+    run();
+    new MutationObserver(run).observe(root, { subtree: true, childList: true, characterData: true });
+  }
+
+  const amounts = [["৳" + oldAmt, "৳" + PAY.amount]];
+  const popups = {
+    bKash: $(".pay2:not(.pay3):not(.pay4):not(.pay5)"),
+    Nagad: $(".pay3"),
+    Rocket: $(".pay4")
+  };
+
+  Object.entries(popups).forEach(([name, box]) => {
+    if (!box) return;
+    const pairs = [...amounts];
+    const num = pay[name] || PAY.numbers[name];
+    if (pay[name]) {
+      PAY.numbers[name] = pay[name];
+      pairs.push([box.querySelector(".info b").textContent, pay[name]]);
+    }
+    swap(box, pairs);
+    const msg = box.querySelector(".m2");
+    const doCopy = t => copy(t).then(() => msg.textContent = "Copied", () => msg.textContent = "Could not copy. Write it down.");
+    const cn = box.querySelector(".c-num");
+    cn.hidden = !num;
+    cn.onclick = () => doCopy(num);
+    box.querySelector(".c-amt").onclick = () => doCopy(String(PAY.amount));
+  });
+
+  // Rocket VERIFY-তে কপি হওয়া লেখায় নতুন প্রাইস
+  const rocket = popups.Rocket;
+  if (rocket) rocket.querySelector(".v2").addEventListener("click", () => {
+    const id = rocket.querySelector(".t2").value.trim();
+    if (id && rocket.querySelector(".f2").files.length)
+      copy(`${PAY.invoice} | Rocket | ৳${PAY.amount} | TrxID: ${id}`).catch(() => {});
+  });
+
+  // India (UPI)
+  const upi = $(".pay5");
+  const pairs = [...amounts];
+  if (upi) {
+    const idEl = upi.querySelector(".info b"), amtEl = upi.querySelector(".info b.gold");
+    const id = pay.upiId || idEl.textContent;
+    const oldInr = amtEl.textContent.replace("₹", "");
+    const inr = +pay.upiAmount > 0 ? String(+pay.upiAmount) : oldInr;
+    const inrPair = ["₹" + oldInr, "₹" + inr];
+    pairs.push(inrPair);
+    swap(upi, [inrPair, [idEl.textContent, id]]);
+
+    if (pay.qr) {
+      upi.querySelector(".qr").src = pay.qr;
+      upi.querySelector("a[download]").href = pay.qr;
+    }
+    const msg = upi.querySelector(".m2");
+    const doCopy = t => copy(t).then(() => msg.textContent = "Copied", () => msg.textContent = "Could not copy");
+    upi.querySelector(".c-id").onclick = () => doCopy(id);
+    upi.querySelector(".c-amt").onclick = () => doCopy(inr);
+    upi.querySelector(".v-upi").addEventListener("click", () => {
+      const utr = upi.querySelector(".t2").value.trim();
+      if (!/^\d{12}$/.test(utr) || !upi.querySelector(".f2").files.length) return;
+      const app = $(".done-bg .name") ? $(".done-bg .name").textContent : "UPI";
+      copy(`${PAY.invoice} | ${app} | ₹${inr} | UTR: ${utr}`).catch(() => {});
+    });
+  }
+
+  swap($(".pay:not(.pay2)")?.closest(".pay-bg"), pairs);
+  swap($(".done-bg"), pairs);
+})();
