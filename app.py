@@ -3954,11 +3954,15 @@ def init_admin(app):
         recent = [t for t in _fails.get(ip, []) if time.time() - t < 900]
         if len(recent) >= 5:
             return jsonify(error="অনেকবার ভুল হয়েছে। ১৫ মিনিট পর চেষ্টা করুন।"), 429
-        body = request.get_json(silent=True) or {}
-        email_ok = hmac.compare_digest(str(body.get("email", "")).strip().lower().encode(),
+                body = request.get_json(silent=True) or {}
+        email = str(body.get("email", "")).strip().lower()
+        password = str(body.get("password", "")).strip()
+        email_ok = hmac.compare_digest(email.encode(),
                                        _env("ADMIN_EMAIL").lower().encode())
-        pass_ok = hmac.compare_digest(str(body.get("password", "")).encode(),
+        pass_ok = hmac.compare_digest(password.encode(),
                                       _env("ADMIN_PASSWORD").encode())
+        print("[Admin] email_ok=", email_ok, len(email), len(_env("ADMIN_EMAIL")),
+              "pass_ok=", pass_ok, len(password), len(_env("ADMIN_PASSWORD")), flush=True)
         if not (email_ok and pass_ok):
             _fails[ip] = recent + [time.time()]
             time.sleep(1)
