@@ -485,5 +485,156 @@ q("#popSave").onclick=async()=>{
   }).observe(view, { childList: true });
 })();
 </script>
+  <!-- ===== Upload progress + Header images: paste at the end of admin.html, just before </body> ===== -->
+<style>
+#upBox{position:fixed;right:10px;bottom:52px;z-index:50;display:flex;flex-direction:column;gap:8px;max-height:80vh;overflow-y:auto}
+.up{position:relative;width:200px;height:260px;flex:none;border:2px solid #e11d48;border-radius:14px;overflow:hidden;background:#22111a}
+.up>img,.up>video{width:100%;height:100%;object-fit:cover}
+.up .tag{position:absolute;left:6px;background:#000a;border-radius:12px;padding:3px 9px;font-size:12px}
+.up .size{top:6px}
+.up .time{bottom:6px;right:6px}
+.up button{position:absolute;inset:0;margin:auto;width:60px;height:60px;padding:0;border-radius:50%;background:#0008}
+.up svg{display:block;width:60px;height:60px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+.up.wait .ring{animation:spin 1s linear infinite;transform-origin:center;stroke-dashoffset:75!important}
+@keyframes spin{to{transform:rotate(360deg)}}
+#hdrView{display:flex;justify-content:flex-start;gap:10px}
+#hdrView img{width:56px;height:56px;object-fit:contain;border-radius:8px}
+</style>
+<script type="module">
+const panel=document.getElementById("panel"), msg=document.getElementById("msg");
+const say=t=>msg.textContent=t;
+const MB=b=>(b/1048576).toFixed(2)+" MB";
+const clock=s=>s<60?Math.ceil(s)+" sec":Math.floor(s/60)+" min "+Math.ceil(s%60)+" sec";
+
+/* ---------- Upload progress (works for every upload on this page) ---------- */
+const upBox=document.createElement("div");
+upBox.id="upBox";
+upBox.setAttribute("role","status");
+document.body.append(upBox);
+
+function card(file){
+  const c=document.createElement("div");
+  c.className="up";
+  const isVideo=file.type.startsWith("video/");
+  const media=document.createElement(isVideo?"video":"img");
+  const src=URL.createObjectURL(file);
+  if(isVideo){media.muted=media.autoplay=media.loop=media.playsInline=true}else media.alt="";
+  media.src=src;
+  c.innerHTML=`<span class="tag size">0 MB / ${MB(file.size)}</span><span class="tag time">Starting…</span>
+<button type="button" aria-label="Cancel upload"><svg viewBox="0 0 60 60"><path d="M22 22l16 16M38 22L22 38"/><circle class="ring" cx="30" cy="30" r="26" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 30 30)"/></svg></button>`;
+  c.prepend(media);
+  upBox.append(c);
+  return {size:c.querySelector(".size"),time:c.querySelector(".time"),ring:c.querySelector(".ring"),button:c.querySelector("button"),c,
+    remove:()=>{c.remove();URL.revokeObjectURL(src)}};
+}
+
+const normalFetch=window.fetch.bind(window);
+window.fetch=(url,options)=>{
+  if(url!=="/api/admin/upload")return normalFetch(url,options);
+  return new Promise((resolve,reject)=>{
+    const file=options.body, xhr=new XMLHttpRequest(), started=Date.now();
+    const ui=card(file);
+    const fail=text=>{ui.c.classList.remove("wait");ui.time.textContent=text;ui.button.hidden=true;setTimeout(ui.remove,4000)};
+    ui.button.onclick=()=>xhr.abort();
+    xhr.open("POST",url);
+    Object.entries(options.headers||{}).forEach(([k,v])=>xhr.setRequestHeader(k,v));
+    xhr.upload.onprogress=e=>{
+      if(!e.lengthComputable)return;
+      const speed=e.loaded/Math.max((Date.now()-started)/1000,0.1);
+      ui.ring.style.strokeDashoffset=100-e.loaded/e.total*100;
+      ui.size.textContent=`${MB(e.loaded)} / ${MB(e.total)}`;
+      ui.time.textContent=`${Math.floor(e.loaded/e.total*100)}%, ${clock((e.total-e.loaded)/speed)} left`;
+    };
+    xhr.upload.onload=()=>{ui.c.classList.add("wait");ui.time.textContent="Processing…"};
+    xhr.onload=()=>{
+      if(xhr.status>=200&&xhr.status<300)ui.remove();
+      else fail(`Failed (error ${xhr.status})`);
+      resolve(new Response(xhr.responseText,{status:xhr.status}));
+    };
+    xhr.onerror=()=>{fail("Failed. Check internet.");reject(new Error("Network error"))};
+    xhr.onabort=()=>{ui.remove();reject(new Error("Upload cancelled."))};
+    xhr.send(file);
+  });
+};
+
+// Files over 20 MB are rejected by the page, so show their size too
+document.addEventListener("change",e=>{
+  const file=e.target.type==="file"&&e.target.files[0];
+  if(file&&file.size>20*1048576){const text=`File is ${MB(file.size)}. The limit is 20 MB.`;setTimeout(()=>say(text))}
+},true);
+
+/* ---------- Header: two images on the left ---------- */
+const keys=["left1","left2"];
+const box=document.createElement("details");
+box.name="s";
+box.innerHTML=`<summary>Header</summary><div class="body">
+${keys.map((k,i)=>`<label>Left image ${i+1} (upload)<input type="file" accept="image/*" data-hfile="${k}"></label>
+<label>Or image link<input data-h="${k}" type="url"></label>`).join("")}
+<p class="now">Current view</p><div class="preview" id="hdrView"></div>
+<button type="button" class="wide" id="hdrSave">Save Header</button></div>`;
+panel.querySelector("details").before(box);
+
+const field=k=>box.querySelector(`[data-h="${k}"]`);
+const saveBtn=box.querySelector("#hdrSave");
+function view(){
+  box.querySelector("#hdrView").replaceChildren(...keys.filter(k=>field(k).value.trim()).map(k=>{
+    const i=document.createElement("img");
+    i.alt=""; i.src=field(k).value.trim();
+    return i;
+  }));
+}
+async function content(options){
+  const r=await fetch("/api/admin/content",options);
+  if(!r.ok)throw new Error(r.status===401?"Please log in.":"Server error ("+r.status+")");
+  return r.json();
+}
+
+let loaded=false;
+box.addEventListener("toggle",async()=>{
+  if(!box.open||loaded)return;
+  try{
+    const header=(await content()).header||{};
+    keys.forEach(k=>field(k).value=field(k).value||header[k]||"");
+    loaded=true; view();
+  }catch(e){say("Header not loaded. "+e.message)}
+});
+box.addEventListener("input",view);
+box.addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
+
+box.querySelectorAll("[data-hfile]").forEach(picker=>picker.onchange=async()=>{
+  const file=picker.files[0];
+  if(!file)return;
+  if(file.size>20*1048576){picker.value="";return say("File must be 20 MB or smaller.")}
+  saveBtn.disabled=true; say("Uploading…");
+  try{
+    const r=await fetch("/api/admin/upload",{method:"POST",headers:{"Content-Type":file.type||"application/octet-stream","X-Admin":"1","X-Filename":encodeURIComponent(file.name)},body:file});
+    const {url}=await r.json();
+    if(!r.ok||!url)throw new Error("Server error ("+r.status+")");
+    field(picker.dataset.hfile).value=url; view();
+    say("Uploaded. Now press Save Header.");
+  }catch(e){say("Not uploaded. "+e.message)}
+  picker.value=""; saveBtn.disabled=false;
+});
+
+saveBtn.onclick=async()=>{
+  if(!loaded)return say("Header not loaded. Close and open Header again.");
+  const header=Object.fromEntries(keys.map(k=>[k,field(k).value.trim()]));
+  if(keys.some(k=>header[k]&&!header[k].startsWith("https://")))return say("Links must start with https://");
+  say("Saving…");
+  try{
+    await content({method:"POST",headers:{"Content-Type":"application/json","X-Admin":"1"},body:JSON.stringify({...await content(),header})});
+    const saved=(await content()).header;
+    if(!saved||keys.some(k=>saved[k]!==header[k]))return say("Not saved: app.py dropped the header info and needs an update.");
+    say("Saved ✔");
+  }catch(e){say("Not saved. "+e.message)}
+};
+
+// Show Header only on the Content tab
+panel.querySelector(".tabs")?.addEventListener("click",e=>{
+  const tab=e.target.dataset.tab;
+  if(tab)box.hidden=tab!=="content";
+});
+</script>
+
 </body>
 </html>
