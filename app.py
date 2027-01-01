@@ -3875,3 +3875,118 @@ start_background_services()
 if __name__ == "__main__":
   port = int(os.environ.get("PORT", "10000"))
   app.run(host="0.0.0.0", port=port, threaded=True, debug=False, use_reloader=False)
+# ============================================================
+# ALVEE অ্যাডমিন প্যানেল (তথ্য থাকে Telegram চ্যানেলের পিন করা ফাইলে)
+# ============================================================
+from datetime import timedelta
+
+ADMIN_FILE = "site_content.json"
+ADMIN_CHANNEL = os.environ.get("ADMIN_CHANNEL_ID", "").strip() or str(STORAGE_CHANNEL_ID)
+_cache = {"at": 0, "data": None}
+_fails = {}
+
+
+def _env(name):
+    return os.environ.get(name, "").strip()
+
+
+def _stamp():
+    return hmac.new(_env("FLASK_SECRET_KEY").encode(),
+                    (_env("ADMIN_EMAIL") + "\0" + _env("ADMIN_PASSWORD")).encode(),
+                    hashlib.sha256).hexdigest()
+
+
+def _ready():
+    return all(_env(n) for n in ("ADMIN_EMAIL", "ADMIN_PASSWORD", "FLASK_SECRET_KEY"))
+
+
+def _logged_in():
+    return _ready() and hmac.compare_digest(str(session.get("alvee_admin", "")), _stamp())
+
+
+def _load(fresh=False):
+    if not fresh and _cache["data"] is not None and time.time() - _cache["at"] < 60:
+        return _cache["data"]
+    chat = telegram_api("getChat", data={"chat_id": ADMIN_CHANNEL}, timeout=(10, 30))
+    doc = (chat.get("pinned_message") or {}).get("document") or {}
+    data = {}
+    if doc.get("file_name") == ADMIN_FILE:
+        content, _ = download_telegram_file(doc.get("file_id"))
+        if content is None:
+            raise RuntimeError("pinned file download failed")
+        data = json.loads(content.decode("utf-8"))
+    _cache.update(at=time.time(), data=data)
+    return data
+
+
+def _save(data):
+    blob = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    msg = telegram_api("sendDocument",
+                       data={"chat_id": ADMIN_CHANNEL, "disable_notification": "true"},
+                       files={"document": (ADMIN_FILE, blob, "application/json")})
+    telegram_api("pinChatMessage", data={"chat_id": ADMIN_CHANNEL,
+                 "message_id": msg["message_id"], "disable_notification": "true"})
+    _cache.update(at=time.time(), data=data)
+
+
+def init_admin(app):
+    app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SECURE=True,
+                      SESSION_COOKIE_SAMESITE="Strict",
+                      PERMANENT_SESSION_LIFETIME=timedelta(days=30))
+
+    @app.get("/admin.html")
+    def admin_page():
+        return send_file(BASE_DIR / "admin.html")
+
+    @app.get("/api/site-content")
+    def public_content():
+        try:
+            return jsonify(_load())
+        except Exception as exc:
+            print("[Admin] load failed:", exc)
+            return jsonify({}), 503
+
+    @app.post("/api/admin/login")
+    def admin_login():
+        if not _ready():
+            return jsonify(error="Render Environment-এ ADMIN_EMAIL, ADMIN_PASSWORD, FLASK_SECRET_KEY দিন।"), 503
+        ip = request.headers.get("X-Forwarded-For", request.remote_addr or "").split(",")[0].strip()
+        recent = [t for t in _fails.get(ip, []) if time.time() - t < 900]
+        if len(recent) >= 5:
+            return jsonify(error="অনেকবার ভুল হয়েছে। ১৫ মিনিট পর চেষ্টা করুন।"), 429
+        body = request.get_json(silent=True) or {}
+        email_ok = hmac.compare_digest(str(body.get("email", "")).strip().lower().encode(),
+                                       _env("ADMIN_EMAIL").lower().encode())
+        pass_ok = hmac.compare_digest(str(body.get("password", "")).encode(),
+                                      _env("ADMIN_PASSWORD").encode())
+        if not (email_ok and pass_ok):
+            _fails[ip] = recent + [time.time()]
+            time.sleep(1)
+            return jsonify(error="ইমেইল বা পাসওয়ার্ড ভুল।"), 401
+        session.permanent = True
+        session["alvee_admin"] = _stamp()
+        return jsonify(ok=True)
+
+    @app.post("/api/admin/logout")
+    def admin_logout():
+        session.pop("alvee_admin", None)
+        return jsonify(ok=True)
+
+    @app.route("/api/admin/content", methods=["GET", "POST"])
+    def admin_content():
+        if not _logged_in():
+            return jsonify(error="লগইন করুন।"), 401
+        try:
+            if request.method == "GET":
+                return jsonify(_load(fresh=True))
+            data = request.get_json(silent=True)
+            if request.headers.get("X-Admin") != "1" or not isinstance(data, dict):
+                return jsonify(error="ভুল অনুরোধ।"), 400
+            _save(data)
+            return jsonify(ok=True)
+        except Exception as exc:
+            print("[Admin] storage error:", exc)
+            return jsonify(error="Telegram-এ সমস্যা। Render Logs দেখুন।"), 503
+
+
+init_admin(app)
