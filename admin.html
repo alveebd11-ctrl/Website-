@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ALVEE Admin</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#12060c;color:#fff;font:16px/1.4 'Hind Siliguri',sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+fieldset{border:1px solid #4a2833;border-radius:12px;margin:0 0 16px;background:#22111a}
+legend{font-weight:700;color:#ff5c9a}
+label{display:block;margin:10px 0 0;font-size:14px}
+input,textarea{width:100%;padding:10px;margin-top:4px;border:1px solid #5a3a46;border-radius:8px;background:#12060c;color:#fff;font:inherit}
+button{border:0;border-radius:8px;padding:11px 16px;background:#e11d48;color:#fff;font:700 16px inherit;cursor:pointer}
+.wide{width:100%;margin-top:12px}
+.item{display:flex;align-items:center;gap:10px;margin-top:8px}
+.item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.item span{flex:1}
+#msg{position:sticky;bottom:0;background:#12060c;padding:8px;min-height:38px;color:#ffd166}
+</style>
+</head>
+<body>
+<main>
+<form id="login">
+  <h2>অ্যাডমিন লগইন</h2>
+  <label>ইমেইল<input id="email" type="email" required autocomplete="username"></label>
+  <label>পাসওয়ার্ড<input id="pass" type="password" required autocomplete="current-password"></label>
+  <button class="wide">লগইন</button>
+</form>
+
+<form id="panel" hidden>
+  <fieldset><legend>উপরের বক্স</legend>
+    <label>ভিডিও / GIF লিঙ্ক<input name="topMedia" type="url"></label>
+    <label>লেখা ১<input name="text1"></label>
+    <label>লেখা ২<input name="text2"></label>
+    <label>লেখা ৩ (চলমান)<textarea name="text3" rows="5"></textarea></label>
+  </fieldset>
+  <fieldset><legend>প্রিভিউ বক্স</legend>
+    <label>ছবির লিঙ্ক<input name="pvImage" type="url"></label>
+    <label>লেখা<input name="pvText"></label>
+    <label>বাটনের নাম<input name="pvButton"></label>
+  </fieldset>
+  <fieldset><legend>ভিডিও গ্যালারি</legend>
+    <label>নতুন ছবির লিঙ্ক<input id="newImg" type="url"></label>
+    <button type="button" id="add" class="wide">বাম পাশে যোগ করুন</button>
+    <p>উপরের সারি</p><div id="row1"></div>
+    <p>নিচের সারি</p><div id="row2"></div>
+  </fieldset>
+  <fieldset><legend>গ্যালারির নিচের বক্স</legend>
+    <label>ছবি / GIF লিঙ্ক<input name="gImage" type="url"></label>
+    <label>লেখা<input name="gText"></label>
+    <label>বাটনের নাম<input name="gButton"></label>
+  </fieldset>
+  <button class="wide">সেভ করুন</button>
+  <button type="button" id="out" class="wide">লগআউট</button>
+</form>
+<div id="msg" role="status"></div>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,setPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ↓↓ Firebase থেকে পাওয়া config এখানে বসান ↓↓ */
+const firebaseConfig={apiKey:"XXXX",authDomain:"XXXX",projectId:"XXXX",appId:"XXXX"};
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app),ref=doc(getFirestore(app),"site","content");
+const $=id=>document.getElementById(id);
+const say=t=>$("msg").textContent=t;
+const img=id=>"https://yourimageshare.com/ib/"+id;
+
+const defaults={
+  topMedia:img("kR4d5wG7HO.gif"),text1:"Desi",text2:"⭐ ⏳ Get Premium Now! Limited Time!",
+  text3:"📢 👋 Hello Everyone! আমাদের Website-এ আপনাদের স্বাগতম!",
+  pvImage:img("k7abvOfaB5.jpg"),pvText:"Ep 1: Special Night",pvButton:"Unlock",
+  row1:["lNVAXbzYMc","ffAZMuR6xa","fGSjEDulKa","sYjK7VUDsm"].map(i=>img(i+".jpg")),
+  row2:["gcuhqc5GaP","J7Tiqr3XSX","vT4eLV45WT","lWoW0Qpmjd"].map(i=>img(i+".jpg")),
+  gImage:img("hwZbtDyV92.gif"),gText:"",gButton:"watching now VIP | collection"
+};
+let data;
+
+function draw(){
+  for(const key of ["row1","row2"]){
+    $(key).replaceChildren(...data[key].map((url,n)=>{
+      const d=document.createElement("div"),i=document.createElement("img"),s=document.createElement("span"),b=document.createElement("button");
+      d.className="item";i.src=url;s.textContent="ছবি "+(n+1);b.type="button";b.textContent="মুছুন";
+      b.onclick=()=>{data[key].splice(n,1);draw();say("সেভ করলে ওয়েবসাইট থেকে মুছে যাবে।")};
+      d.append(i,s,b);return d;
+    }));
+  }
+}
+
+$("login").onsubmit=async e=>{
+  e.preventDefault();say("লগইন হচ্ছে…");
+  try{
+    await setPersistence(auth,browserSessionPersistence);
+    await signInWithEmailAndPassword(auth,$("email").value,$("pass").value);
+    $("pass").value="";
+  }catch{say("লগইন হয়নি। ইমেইল ও পাসওয়ার্ড দেখে আবার দিন।")}
+};
+$("out").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,async user=>{
+  $("panel").hidden=true;$("login").hidden=!!user;say("");
+  if(!user)return;
+  try{
+    const snap=await getDoc(ref);
+    data=structuredClone({...defaults,...snap.data()});
+    for(const el of $("panel").elements)if(el.name)el.value=data[el.name]??"";
+    draw();$("panel").hidden=false;
+  }catch{say("ডেটা লোড হয়নি। পেজ রিফ্রেশ করুন।")}
+});
+
+$("add").onclick=()=>{
+  const u=$("newImg").value.trim();
+  if(!u.startsWith("https://"))return say("https:// দিয়ে শুরু হওয়া লিঙ্ক দিন।");
+  data.row1.unshift(u);$("newImg").value="";draw();say("যোগ হয়েছে। এবার সেভ করুন।");
+};
+
+$("panel").onsubmit=async e=>{
+  e.preventDefault();
+  for(const el of e.target.elements)if(el.name)data[el.name]=el.value.trim();
+  say("সেভ হচ্ছে…");
+  try{await setDoc(ref,data);say("সেভ হয়েছে ✔")}
+  catch{say("সেভ হয়নি। Firestore Rules-এর UID ঠিক আছে কিনা দেখুন।")}
+};
+</script>
+</body>
+</html>
