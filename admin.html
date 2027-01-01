@@ -212,5 +212,108 @@ $("panel").onsubmit=async e=>{
 
 load();
 </script>
+  <!-- ===== Content / Payment ট্যাব (admin.html-এ </body>-এর ঠিক আগে পেস্ট করুন) ===== -->
+<style>
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.tabs button{background:#22111a;border:1px solid #4a2833}
+.tabs button.on{background:#e11d48;border-color:#e11d48}
+#payBox h3{margin:18px 0 0;color:#ffd166}
+#payBox img{display:block;width:200px;max-width:100%;margin:10px auto;border-radius:8px;background:#fff}
+</style>
+<script type="module">
+const panel=document.getElementById("panel"), msg=document.getElementById("msg"), out=document.getElementById("out");
+const say=t=>msg.textContent=t;
+
+const tabs=document.createElement("div");
+tabs.className="tabs";
+tabs.innerHTML=`<button type="button" class="on" data-tab="content">Content</button><button type="button" data-tab="pay">Payment</button>`;
+panel.querySelector("h2").after(tabs);
+
+const contentParts=[...panel.children].filter(e=>e!==tabs&&e!==out&&e.tagName!=="H2");
+
+const box=document.createElement("div");
+box.id="payBox";
+box.hidden=true;
+box.innerHTML=`
+<h3>Bangladesh</h3>
+<label>bKash number<input data-k="bKash" inputmode="numeric"></label>
+<label>Nagad number<input data-k="Nagad" inputmode="numeric"></label>
+<label>Rocket number<input data-k="Rocket" inputmode="numeric"></label>
+<label>Price (৳)<input data-k="amount" type="number" min="1"></label>
+<h3>India (UPI)</h3>
+<label>UPI ID<input data-k="upiId"></label>
+<label>Price (₹)<input data-k="upiAmount" type="number" min="1"></label>
+<label>Upload QR scanner<input type="file" id="qrFile" accept="image/*"></label>
+<label>QR image link<input data-k="qr" type="url"></label>
+<img id="qrView" alt="QR">
+<button type="button" class="wide" id="paySave">Save Payment</button>`;
+panel.insertBefore(box,out);
+
+const inputs=[...box.querySelectorAll("[data-k]")];
+const input=k=>box.querySelector(`[data-k="${k}"]`);
+const view=()=>{const v=input("qr").value.trim(),i=box.querySelector("#qrView");i.hidden=!v;if(v)i.src=v};
+const start={amount:200,upiAmount:200,upiId:"noyon.shaikh@ptyes",qr:"https://yourimageshare.com/ib/Zcy9yE3fGi.png"};
+
+async function content(){
+  const r=await fetch("/api/admin/content");
+  if(!r.ok)throw new Error("Server error ("+r.status+")");
+  return r.json();
+}
+let loaded=false;
+async function fill(){
+  loaded=false;
+  try{
+    const pay={...start,...(await content()).pay};
+    inputs.forEach(i=>i.value=pay[i.dataset.k]??"");
+    view();loaded=true;say("");
+  }catch(e){say("Payment info not loaded. "+e.message)}
+}
+
+tabs.onclick=e=>{
+  const tab=e.target.dataset.tab;
+  if(!tab)return;
+  tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===e.target));
+  contentParts.forEach(p=>p.hidden=tab!=="content");
+  box.hidden=tab!=="pay";
+  say("");
+  if(tab==="pay")fill();
+};
+box.addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
+input("qr").oninput=view;
+
+box.querySelector("#qrFile").onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  if(file.size>20*1024*1024)return say("File must be 20 MB or smaller.");
+  say("Uploading…");
+  try{
+    const r=await fetch("/api/admin/upload",{method:"POST",headers:{"Content-Type":file.type||"application/octet-stream","X-Admin":"1","X-Filename":encodeURIComponent(file.name)},body:file});
+    const {url}=await r.json();
+    if(!r.ok||!url)throw new Error("Server error ("+r.status+")");
+    input("qr").value=url;view();say("Uploaded. Now press Save Payment.");
+  }catch(err){say("Not uploaded. "+err.message)}
+  e.target.value="";
+};
+
+box.querySelector("#paySave").onclick=async()=>{
+  if(!loaded)return say("Payment info not loaded. Tap Payment again.");
+  const pay=Object.fromEntries(inputs.map(i=>[i.dataset.k,i.value.trim()]));
+  if(["bKash","Nagad","Rocket"].some(k=>pay[k]&&!/^\d{11,12}$/.test(pay[k])))return say("Numbers must be 11–12 digits.");
+  if(!(+pay.amount>0)||!(+pay.upiAmount>0))return say("Enter both prices.");
+  if(!pay.upiId.includes("@"))return say("Check the UPI ID.");
+  if(!pay.qr.startsWith("https://"))return say("QR link must start with https://");
+  say("Saving…");
+  try{
+    const now=await content();
+    const r=await fetch("/api/admin/content",{method:"POST",headers:{"Content-Type":"application/json","X-Admin":"1"},body:JSON.stringify({...now,pay})});
+    if(!r.ok)throw new Error("Server error ("+r.status+")");
+    const saved=(await content()).pay;
+    if(!saved||Object.keys(pay).some(k=>String(saved[k])!==pay[k]))return say("Not saved: the server dropped the payment info. server.js needs an update.");
+    say("Saved ✔");
+    setTimeout(()=>location.reload(),1200); // যাতে Save Changes পুরোনো তথ্য দিয়ে ওভাররাইট না করে
+  }catch(e){say("Not saved. "+e.message)}
+};
+</script>
+
 </body>
 </html>
