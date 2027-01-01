@@ -314,6 +314,58 @@ box.querySelector("#paySave").onclick=async()=>{
   }catch(e){say("Not saved. "+e.message)}
 };
 </script>
+<!-- ===== প্রতিটা বক্সে আলাদা Save (admin.html-এ </body>-এর ঠিক আগে পেস্ট করুন) ===== -->
+<style>#save{display:none!important}</style>
+<script type="module">
+const panel=document.getElementById("panel"), msg=document.getElementById("msg");
+const say=t=>msg.textContent=t;
+
+// বক্স ১–৪ কোন কোন তথ্য সেভ করবে
+const sections=[
+  ["topMedia","text1","text2","text3"],
+  ["pvImage","pvText","pvButton"],
+  ["row1","row2"],
+  ["gImage","gText","gButton"]
+];
+const links=["topMedia","pvImage","gImage"];
+
+// পুরোনো "সব একসাথে সেভ" বন্ধ (Enter চাপলেও হবে না)
+panel.onsubmit=e=>e.preventDefault();
+
+const value=key=>key==="row1"||key==="row2"
+  ? [...document.querySelectorAll(`#${key} .item > img, #${key} .item > video`)].map(m=>m.getAttribute("src"))
+  : panel.elements[key].value.trim();
+
+async function call(options){
+  const r=await fetch("/api/admin/content",options);
+  if(!r.ok)throw new Error(r.status===401?"Please log in.":"Server error ("+r.status+")");
+  return r.json();
+}
+
+const buttons=[];
+panel.querySelectorAll("details").forEach((box,i)=>{
+  const btn=document.createElement("button");
+  btn.type="button";
+  btn.className="wide";
+  btn.textContent="Save Changes";
+  box.querySelector(".body").append(btn);
+  buttons.push(btn);
+
+  btn.onclick=async()=>{
+    if(box.querySelector("input[type=file]:disabled"))return say("Wait for the upload to finish.");
+    const part=Object.fromEntries(sections[i].map(k=>[k,value(k)]));
+    if(links.some(k=>part[k]&&!part[k].startsWith("https://")))return say("Links must start with https://");
+    buttons.forEach(b=>b.disabled=true);
+    say("Saving…");
+    try{
+      const now=await call(); // সার্ভারে যা আছে, বাকি বক্সগুলো তেমনই থাকবে
+      await call({method:"POST",headers:{"Content-Type":"application/json","X-Admin":"1"},body:JSON.stringify({...now,...part})});
+      say("Saved ✔ (box "+(i+1)+" only)");
+    }catch(e){say("Not saved. "+e.message)}
+    buttons.forEach(b=>b.disabled=false);
+  };
+});
+</script>
 
 </body>
 </html>
