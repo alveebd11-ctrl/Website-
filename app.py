@@ -3954,7 +3954,7 @@ def init_admin(app):
         recent = [t for t in _fails.get(ip, []) if time.time() - t < 900]
         if len(recent) >= 5:
             return jsonify(error="অনেকবার ভুল হয়েছে। ১৫ মিনিট পর চেষ্টা করুন।"), 429
-                body = request.get_json(silent=True) or {}
+        body = request.get_json(silent=True) or {}
         email = str(body.get("email", "")).strip().lower()
         password = str(body.get("password", "")).strip()
         email_ok = hmac.compare_digest(email.encode(),
