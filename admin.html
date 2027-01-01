@@ -58,15 +58,13 @@ button{border:0;border-radius:8px;padding:11px 16px;background:#e11d48;color:#ff
 </main>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,setPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-/* ↓↓ Firebase থেকে পাওয়া config এখানে বসান ↓↓ */
-const firebaseConfig={apiKey:"XXXX",authDomain:"XXXX",projectId:"XXXX",appId:"XXXX"};
-
-const app=initializeApp(firebaseConfig),auth=getAuth(app),ref=doc(getFirestore(app),"site","content");
 const $=id=>document.getElementById(id);
+async function api(path,body){
+  const r=await fetch("/api/admin/"+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Admin":"1"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.error||"সার্ভারে সমস্যা ("+r.status+")"),{status:r.status});
+  return j;
+}
 const say=t=>$("msg").textContent=t;
 const img=id=>"https://yourimageshare.com/ib/"+id;
 
@@ -91,26 +89,21 @@ function draw(){
   }
 }
 
+function show(inside){$("panel").hidden=!inside;$("login").hidden=inside}
+async function load(){
+  try{
+    data={...defaults,...await api("content")};
+    for(const el of $("panel").elements)if(el.name)el.value=data[el.name]??"";
+    draw();show(true);say("");
+  }catch(e){show(false);say(e.status===401?"":e.message)}
+}
 $("login").onsubmit=async e=>{
   e.preventDefault();say("লগইন হচ্ছে…");
-  try{
-    await setPersistence(auth,browserSessionPersistence);
-    await signInWithEmailAndPassword(auth,$("email").value,$("pass").value);
-    $("pass").value="";
-  }catch{say("লগইন হয়নি। ইমেইল ও পাসওয়ার্ড দেখে আবার দিন।")}
+  try{await api("login",{email:$("email").value,password:$("pass").value});$("pass").value="";await load()}
+  catch(e){say(e.message)}
 };
-$("out").onclick=()=>signOut(auth);
-
-onAuthStateChanged(auth,async user=>{
-  $("panel").hidden=true;$("login").hidden=!!user;say("");
-  if(!user)return;
-  try{
-    const snap=await getDoc(ref);
-    data=structuredClone({...defaults,...snap.data()});
-    for(const el of $("panel").elements)if(el.name)el.value=data[el.name]??"";
-    draw();$("panel").hidden=false;
-  }catch{say("ডেটা লোড হয়নি। পেজ রিফ্রেশ করুন।")}
-});
+$("out").onclick=async()=>{await api("logout",{});show(false);say("")};
+load();
 
 $("add").onclick=()=>{
   const u=$("newImg").value.trim();
@@ -122,8 +115,8 @@ $("panel").onsubmit=async e=>{
   e.preventDefault();
   for(const el of e.target.elements)if(el.name)data[el.name]=el.value.trim();
   say("সেভ হচ্ছে…");
-  try{await setDoc(ref,data);say("সেভ হয়েছে ✔")}
-  catch{say("সেভ হয়নি। Firestore Rules-এর UID ঠিক আছে কিনা দেখুন।")}
+  try{await api("content",data);say("সেভ হয়েছে ✔")}
+  catch(e){say("সেভ হয়নি। "+e.message)}
 };
 </script>
 </body>
