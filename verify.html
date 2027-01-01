@@ -450,4 +450,21 @@ try{
   card.appendChild(play);
 })();
 </script>
+ <script>
+(async function () {
+  try {
+    const p = (await (await fetch("/api/content", { cache: "no-store" })).json()).popup || {};
+    const url = p.mid || p.photo;
+    if (!url) return;
+    const v = document.createElement("video");
+    v.muted = v.autoplay = v.loop = v.playsInline = true;
+    v.className = "mid";
+    v.onloadedmetadata = () => {
+      const old = document.querySelector("#vip .mid");
+      if (old) old.replaceWith(v);
+    };
+    v.src = url;
+  } catch (e) {}
+})();
+</script>
 </body></html>
