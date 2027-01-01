@@ -275,7 +275,7 @@ try{
 }catch(e){console.warn("Content load failed",e)}
 </script>
 <!-- ALVEE অ্যাডমিন কন্টেন্ট (শেষ) -->
- <!-- VIP popup: verify.html-এ </body>-এর ঠিক আগে পেস্ট করুন -->
+<!-- VIP popup: verify.html-এ </body>-এর ঠিক আগে পেস্ট করুন -->
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;1,700;1,800;1,900&family=Kaushan+Script&display=swap" rel="stylesheet">
 <style>
 #vip{--line:#b43bff;--photo:url("YOUR_IMAGE_URL");--bg:url("YOUR_BG_IMAGE_URL");position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:12px;pointer-events:none}
@@ -357,11 +357,14 @@ try{
 /* background image behind the text */
 #vip .card{background:linear-gradient(#0d032299,#0d032299),var(--bg) center/cover no-repeat,linear-gradient(135deg,#6a12c9,#14042f 45%,#0d0322 70%,#3b0a78)}
 #vip{display:none}
+#vip .photo{display:none}
+#vip .mid{position:absolute;left:30px;top:74px;width:360px;height:205px;object-fit:cover;border-radius:14px}
 </style>
 
 <div id="vip">
   <div class="card">
     <div class="photo"></div>
+    <img class="mid" alt="" hidden>
     <div class="info">
       <svg class="crown" viewBox="0 0 120 84" aria-hidden="true"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffc21c"/><stop offset="1" stop-color="#d98200"/></linearGradient></defs><g fill="url(#vg)" stroke="#a85f00" stroke-width="1.5" stroke-linejoin="round"><path d="M22 64L10 26L40 44L60 12L80 44L110 26L98 64Z"/><rect x="21" y="66" width="78" height="13" rx="4"/><circle cx="10" cy="22" r="7"/><circle cx="60" cy="9" r="8"/><circle cx="110" cy="22" r="7"/></g><path d="M60 42l8 10-8 10-8-10z" fill="#e8590c"/><circle cx="38" cy="72.5" r="3.5" fill="#e8590c"/><circle cx="60" cy="72.5" r="3.5" fill="#e8590c"/><circle cx="82" cy="72.5" r="3.5" fill="#e8590c"/></svg>
       <h2><em>SPECIAL</em><span>PROMOTION!</span></h2>
@@ -379,43 +382,57 @@ try{
 </div>
 
 <script>
-(function () {
+(async function () {
   const vip = document.getElementById("vip");
-  const KEY = "vipClosed";
-  const DELAY = 5000; // 5 সেকেন্ড (6 সেকেন্ড চাইলে 6000)
+  let c = {};
+  try {
+    const r = await fetch("/api/content", { cache: "no-store" });
+    if (r.ok) c = (await r.json()).popup || {};
+  } catch (e) {}
+  if (c.on === "0") return vip.remove();
 
-  // এই ভিজিটে আগে বন্ধ করে থাকলে আর দেখাবে না
-  try { if (sessionStorage.getItem(KEY)) { vip.remove(); return; } } catch (e) {}
+  // অ্যাডমিনের ছবি ও লেখা
+  const midUrl = c.mid || c.photo;
+  if (midUrl) { const m = vip.querySelector(".mid"); m.src = midUrl; m.hidden = false; }
+  const set = (el, t) => { if (t !== undefined) el.textContent = t; };
+  set(vip.querySelector("h2 span"), c.title1);
+  set(vip.querySelector("h2 em"), c.title2);
+  set(vip.querySelector(".ribbon text"), c.ribbon);
+  vip.querySelectorAll("li").forEach((li, i) => { const t = c["point" + (i + 1)]; if (t !== undefined) li.lastChild.textContent = t; });
+  set(vip.querySelector(".join span"), c.join);
+
+  const TIMES = +c.times || 1;
+  const DELAY = (+c.seconds || 5) * 1000;
+  const KEY = "vipShown";
+  let shown = 0;
+  try { shown = +sessionStorage.getItem(KEY) || 0; } catch (e) {}
+  const remember = n => { shown = n; try { sessionStorage.setItem(KEY, n); } catch (e) {} };
 
   const card = vip.querySelector(".card");
   const fit = () => card.style.transform = "scale(" + Math.min(1, (innerWidth - 24) / 480, (innerHeight - 24) / 480) + ")";
   addEventListener("resize", fit);
   fit();
 
-  // ===== পেমেন্ট রুট =====
-  const PAY_URL = ""; // পেমেন্ট আলাদা পেজে হলে লিংক দিন, যেমন "payment.html"
+  function schedule() {
+    if (shown >= TIMES) return;
+    setTimeout(() => { vip.style.display = "flex"; remember(shown + 1); }, DELAY);
+  }
+  const close = () => { vip.style.display = "none"; };
 
+  // ===== পেমেন্ট রুট =====
+  const PAY_URL = "";
   function openPayment() {
     const pay = document.querySelector(".pay:not(.pay2)");
     const bg = pay && pay.closest(".pay-bg");
-    if (bg) { bg.classList.add("on"); return; }   // পেমেন্ট পপ-আপ খুলবে
-    if (PAY_URL) { location.href = PAY_URL; return; }
-    console.warn("পেমেন্ট পপ-আপ পাওয়া যায়নি (.pay-bg / .pay)");
+    if (bg) { bg.classList.add("on"); return; }
+    if (PAY_URL) location.href = PAY_URL;
   }
 
-  const close = () => {
-    try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
-    vip.remove();
-  };
-
-  vip.querySelector(".x").onclick = close;
-  vip.querySelector(".join").onclick = () => {
-    close();
-    openPayment();
-  };
-
-  setTimeout(() => vip.style.display = "flex", DELAY);
+  vip.querySelector(".x").onclick = () => { close(); schedule(); };
+  vip.querySelector(".join").onclick = () => { close(); remember(TIMES); openPayment(); };
+  schedule();
 })();
 </script>
+
 
 </body></html>
