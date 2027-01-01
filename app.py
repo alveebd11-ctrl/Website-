@@ -3994,3 +3994,5 @@ def init_admin(app):
 
 
 init_admin(app)
+from media_upload import init_upload
+init_upload(app, _logged_in, telegram_api, _load, ADMIN_CHANNEL, BASE_DIR)
