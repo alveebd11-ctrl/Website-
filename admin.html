@@ -1,72 +1,106 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>ALVEE Admin</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:#12060c;color:#fff;font:16px/1.4 'Hind Siliguri',sans-serif}
 main{max-width:520px;margin:auto;padding:16px}
-fieldset{border:1px solid #4a2833;border-radius:12px;margin:0 0 16px;background:#22111a}
-legend{font-weight:700;color:#ff5c9a}
+details{border:1px solid #4a2833;border-radius:12px;margin:0 0 10px;background:#22111a}
+summary{display:flex;justify-content:space-between;align-items:center;padding:15px;font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;color:#ff5c9a}
+details[open]{border-color:#e11d48}
+details[open] summary::after{content:"−"}
+.body{padding:0 14px 14px}
 label{display:block;margin:10px 0 0;font-size:14px}
 input,textarea{width:100%;padding:10px;margin-top:4px;border:1px solid #5a3a46;border-radius:8px;background:#12060c;color:#fff;font:inherit}
-button{border:0;border-radius:8px;padding:11px 16px;background:#e11d48;color:#fff;font:700 16px inherit;cursor:pointer}
+button{border:0;border-radius:8px;padding:11px 16px;background:#e11d48;color:#fff;font:700 16px 'Hind Siliguri',sans-serif;cursor:pointer}
+button:disabled{opacity:.5}
 .wide{width:100%;margin-top:12px}
 .item{display:flex;align-items:center;gap:10px;margin-top:8px}
-.item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.item img,.item video{width:64px;height:64px;object-fit:cover;border-radius:8px}
 .item span{flex:1}
+.now{margin:18px 0 6px;color:#ffd166;font-weight:700}
+.preview{border:1px dashed #7a4a5a;border-radius:12px;padding:10px;text-align:center;overflow:hidden}
+.preview>img,.preview>video{display:block;width:100%;border-radius:8px}
+.preview p{margin:8px 0}
+.fake{display:inline-block;background:#e11d48;border-radius:20px;padding:8px 18px;font-weight:700}
+.run{white-space:nowrap;overflow:hidden}
+.run span{display:inline-block;padding-left:100%;animation:run 18s linear infinite}
+@keyframes run{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.run{white-space:normal}.run span{animation:none;padding:0}}
+.strip{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px}
+.strip img,.strip video{width:90px;height:120px;object-fit:cover;border-radius:8px;flex:none}
 #msg{position:sticky;bottom:0;background:#12060c;padding:8px;min-height:38px;color:#ffd166}
 </style>
 </head>
 <body>
 <main>
 <form id="login">
-  <h2>অ্যাডমিন লগইন</h2>
-  <label>ইমেইল<input id="email" type="email" required autocomplete="username"></label>
-  <label>পাসওয়ার্ড<input id="pass" type="password" required autocomplete="current-password"></label>
-  <button class="wide">লগইন</button>
+  <h2>Admin Login</h2>
+  <label>Email<input id="email" type="email" required autocomplete="username"></label>
+  <label>Password<input id="pass" type="password" required autocomplete="current-password"></label>
+  <button class="wide">Log In</button>
 </form>
 
-<form id="panel" hidden>
-  <fieldset><legend>উপরের বক্স</legend>
-    <label>ভিডিও / GIF লিঙ্ক<input name="topMedia" type="url"></label>
-    <label>লেখা ১<input name="text1"></label>
-    <label>লেখা ২<input name="text2"></label>
-    <label>লেখা ৩ (চলমান)<textarea name="text3" rows="5"></textarea></label>
-  </fieldset>
-  <fieldset><legend>প্রিভিউ বক্স</legend>
-    <label>ছবির লিঙ্ক<input name="pvImage" type="url"></label>
-    <label>লেখা<input name="pvText"></label>
-    <label>বাটনের নাম<input name="pvButton"></label>
-  </fieldset>
-  <fieldset><legend>ভিডিও গ্যালারি</legend>
-    <label>নতুন ছবির লিঙ্ক<input id="newImg" type="url"></label>
-    <button type="button" id="add" class="wide">বাম পাশে যোগ করুন</button>
-    <p>উপরের সারি</p><div id="row1"></div>
-    <p>নিচের সারি</p><div id="row2"></div>
-  </fieldset>
-  <fieldset><legend>গ্যালারির নিচের বক্স</legend>
-    <label>ছবি / GIF লিঙ্ক<input name="gImage" type="url"></label>
-    <label>লেখা<input name="gText"></label>
-    <label>বাটনের নাম<input name="gButton"></label>
-  </fieldset>
-  <button class="wide">সেভ করুন</button>
-  <button type="button" id="out" class="wide">লগআউট</button>
+<form id="panel" novalidate hidden>
+  <h2>Control Panel</h2>
+
+  <details name="s"><summary>1. Top Video</summary><div class="body">
+    <label>Upload photo / video<input type="file" accept="image/*,video/mp4,video/webm" data-to="topMedia"></label>
+    <label>Video / GIF link<input name="topMedia" type="url"></label>
+    <label>Text 1<input name="text1"></label>
+    <label>Text 2<input name="text2"></label>
+    <label>Running text<textarea name="text3" rows="5"></textarea></label>
+    <p class="now">Current view</p><div class="preview" id="p1"></div>
+  </div></details>
+
+  <details name="s"><summary>2. Preview Box</summary><div class="body">
+    <label>Upload photo<input type="file" accept="image/*" data-to="pvImage"></label>
+    <label>Image link<input name="pvImage" type="url"></label>
+    <label>Title<input name="pvText"></label>
+    <label>Button name<input name="pvButton"></label>
+    <p class="now">Current view</p><div class="preview" id="p2"></div>
+  </div></details>
+
+  <details name="s"><summary>3. Video Gallery</summary><div class="body">
+    <label>Upload photo / video (adds to top row, left)<input type="file" accept="image/*,video/mp4,video/webm" data-to="gallery"></label>
+    <label>Or paste a link<input id="newImg" type="url"></label>
+    <button type="button" id="add" class="wide">Add to Left</button>
+    <p>Top row</p><div id="row1"></div>
+    <p>Bottom row</p><div id="row2"></div>
+    <p class="now">Current view</p><div class="preview" id="p3"></div>
+  </div></details>
+
+  <details name="s"><summary>4. Box Below Gallery</summary><div class="body">
+    <label>Upload photo / video<input type="file" accept="image/*,video/mp4,video/webm" data-to="gImage"></label>
+    <label>Image / GIF link<input name="gImage" type="url"></label>
+    <label>Title<input name="gText"></label>
+    <label>Button name<input name="gButton"></label>
+    <p class="now">Current view</p><div class="preview" id="p4"></div>
+  </div></details>
+
+  <button class="wide" id="save">Save Changes</button>
+  <button type="button" id="out" class="wide">Log Out</button>
 </form>
 <div id="msg" role="status"></div>
 </main>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,setPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-/* ↓↓ Firebase থেকে পাওয়া config এখানে বসান ↓↓ */
-const firebaseConfig={apiKey:"XXXX",authDomain:"XXXX",projectId:"XXXX",appId:"XXXX"};
-
-const app=initializeApp(firebaseConfig),auth=getAuth(app),ref=doc(getFirestore(app),"site","content");
 const $=id=>document.getElementById(id);
+const MAX=20*1024*1024;
+const errorText=(status,path)=>({401:path==="login"?"Wrong email or password.":"Please log in.",413:"File is too big.",429:"Too many attempts. Try again in 15 minutes.",503:"Server problem. Check Render Logs."})[status]||"Server error ("+status+")";
+
+async function request(path,options){
+  const r=await fetch("/api/admin/"+path,options);
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(errorText(r.status,path)),{status:r.status});
+  return j;
+}
+const api=(path,body)=>request(path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Admin":"1"},body:JSON.stringify(body)});
 const say=t=>$("msg").textContent=t;
 const img=id=>"https://yourimageshare.com/ib/"+id;
 
@@ -80,51 +114,103 @@ const defaults={
 };
 let data;
 
+function el(tag,className,text){
+  const e=document.createElement(tag);
+  if(className)e.className=className;
+  if(text)e.textContent=text;
+  return e;
+}
+function media(url){
+  const video=/\.(mp4|webm)(\?|#|$)/i.test(url);
+  const m=el(video?"video":"img");
+  if(video){m.muted=true;m.loop=true;m.autoplay=true;m.playsInline=true}
+  else m.alt="";
+  m.src=url;
+  return m;
+}
+const field=name=>$("panel").elements[name].value.trim();
+
+// Shows each box with the values now in the fields
+function preview(){
+  const box=(id,...nodes)=>$(id).replaceChildren(...nodes.filter(Boolean));
+  const shown=name=>field(name)&&media(field(name));
+  const line=(name,tag="p",cls="")=>field(name)&&el(tag,cls,field(name));
+  let run=null;
+  if(field("text3")){run=el("div","run");run.append(el("span","",field("text3")))}
+  box("p1",shown("topMedia"),line("text1"),line("text2"),run);
+  box("p2",shown("pvImage"),line("pvText"),line("pvButton","span","fake"));
+  box("p3",...["row1","row2"].map(key=>{
+    const s=el("div","strip");s.append(...data[key].map(media));return s;
+  }));
+  box("p4",shown("gImage"),line("gText"),line("gButton","span","fake"));
+}
+
 function draw(){
   for(const key of ["row1","row2"]){
     $(key).replaceChildren(...data[key].map((url,n)=>{
-      const d=document.createElement("div"),i=document.createElement("img"),s=document.createElement("span"),b=document.createElement("button");
-      d.className="item";i.src=url;s.textContent="ছবি "+(n+1);b.type="button";b.textContent="মুছুন";
-      b.onclick=()=>{data[key].splice(n,1);draw();say("সেভ করলে ওয়েবসাইট থেকে মুছে যাবে।")};
-      d.append(i,s,b);return d;
+      const d=el("div","item"),b=el("button","","Delete");
+      b.type="button";
+      b.onclick=()=>{data[key].splice(n,1);draw();say("Removed. Press Save Changes to update the website.")};
+      d.append(media(url),el("span","","Item "+(n+1)),b);return d;
     }));
   }
+  preview();
 }
 
+function show(inside){$("panel").hidden=!inside;$("login").hidden=inside}
+async function load(){
+  try{
+    data={...defaults,...await api("content")};
+    for(const f of $("panel").elements)if(f.name)f.value=data[f.name]??"";
+    draw();show(true);say("");
+  }catch(e){show(false);say(e.status===401?"":e.message)}
+}
 $("login").onsubmit=async e=>{
-  e.preventDefault();say("লগইন হচ্ছে…");
-  try{
-    await setPersistence(auth,browserSessionPersistence);
-    await signInWithEmailAndPassword(auth,$("email").value,$("pass").value);
-    $("pass").value="";
-  }catch{say("লগইন হয়নি। ইমেইল ও পাসওয়ার্ড দেখে আবার দিন।")}
+  e.preventDefault();say("Logging in…");
+  try{await api("login",{email:$("email").value,password:$("pass").value});$("pass").value="";await load()}
+  catch(e){say(e.message)}
 };
-$("out").onclick=()=>signOut(auth);
+$("out").onclick=async()=>{await api("logout",{});show(false);say("")};
 
-onAuthStateChanged(auth,async user=>{
-  $("panel").hidden=true;$("login").hidden=!!user;say("");
-  if(!user)return;
-  try{
-    const snap=await getDoc(ref);
-    data=structuredClone({...defaults,...snap.data()});
-    for(const el of $("panel").elements)if(el.name)el.value=data[el.name]??"";
-    draw();$("panel").hidden=false;
-  }catch{say("ডেটা লোড হয়নি। পেজ রিফ্রেশ করুন।")}
-});
+$("panel").addEventListener("input",e=>{if(e.target.name)preview()});
+
+// Direct upload: the server stores the file and returns {url}
+for(const picker of document.querySelectorAll("input[type=file]")){
+  picker.onchange=async()=>{
+    const file=picker.files[0];
+    if(!file)return;
+    if(file.size>MAX){picker.value="";return say("File must be 20 MB or smaller.")}
+    picker.disabled=true;$("save").disabled=true;say("Uploading…");
+    try{
+      const {url}=await request("upload",{method:"POST",headers:{"Content-Type":file.type||"application/octet-stream","X-Admin":"1","X-Filename":encodeURIComponent(file.name)},body:file});
+      if(!url)throw new Error("The server did not return a link.");
+      const to=picker.dataset.to;
+      if(to==="gallery"){data.row1.unshift(url);draw()}
+      else{$("panel").elements[to].value=url;preview()}
+      say("Uploaded. Now press Save Changes.");
+    }catch(e){say(e.status===404?"Upload is not set up on the server yet.":"Not uploaded. "+e.message)}
+    picker.value="";picker.disabled=false;
+    $("save").disabled=!!document.querySelector("input[type=file]:disabled");
+  };
+}
 
 $("add").onclick=()=>{
   const u=$("newImg").value.trim();
-  if(!u.startsWith("https://"))return say("https:// দিয়ে শুরু হওয়া লিঙ্ক দিন।");
-  data.row1.unshift(u);$("newImg").value="";draw();say("যোগ হয়েছে। এবার সেভ করুন।");
+  if(!u.startsWith("https://"))return say("Enter a link that starts with https://");
+  data.row1.unshift(u);$("newImg").value="";draw();say("Added. Now press Save Changes.");
 };
 
 $("panel").onsubmit=async e=>{
   e.preventDefault();
-  for(const el of e.target.elements)if(el.name)data[el.name]=el.value.trim();
-  say("সেভ হচ্ছে…");
-  try{await setDoc(ref,data);say("সেভ হয়েছে ✔")}
-  catch{say("সেভ হয়নি। Firestore Rules-এর UID ঠিক আছে কিনা দেখুন।")}
+  for(const f of e.target.elements)if(f.name)data[f.name]=f.value.trim();
+  const bad=["topMedia","pvImage","gImage"].find(k=>data[k]&&!data[k].startsWith("https://"));
+  if(bad)return say("Links must start with https://");
+  say("Saving…");
+  try{await api("content",data);say("Saved ✔")}
+  catch(e){say("Not saved. "+e.message)}
 };
+
+load();
 </script>
 </body>
 </html>
