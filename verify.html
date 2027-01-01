@@ -275,4 +275,147 @@ try{
 }catch(e){console.warn("Content load failed",e)}
 </script>
 <!-- ALVEE অ্যাডমিন কন্টেন্ট (শেষ) -->
+ <!-- VIP popup: verify.html-এ </body>-এর ঠিক আগে পেস্ট করুন -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;1,700;1,800;1,900&family=Kaushan+Script&display=swap" rel="stylesheet">
+<style>
+#vip{--line:#b43bff;--photo:url("YOUR_IMAGE_URL");--bg:url("YOUR_BG_IMAGE_URL");position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:12px;pointer-events:none}
+#vip *{box-sizing:border-box;margin:0}
+#vip .card{pointer-events:auto;position:relative;width:min(100%,760px);aspect-ratio:3/2;container-type:inline-size;border:1.5px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#6a12c9,#14042f 45%,#0d0322 70%,#3b0a78);box-shadow:0 0 10px var(--line),inset 0 0 6px #b43bff88;color:#fff;font-family:Montserrat,system-ui,sans-serif;line-height:1.15}
+#vip .photo{position:absolute;left:0;bottom:0;top:0;width:43%;border-radius:15px 0 0 15px;background:var(--photo) center top/cover}
+#vip .info{position:absolute;left:43%;right:2%;top:4cqw;text-align:center}
+#vip .crown{position:absolute;left:50%;top:-11.5cqw;width:15cqw;transform:translateX(-50%);filter:drop-shadow(0 0 1cqw #ffb300)}
+#vip .info::before,#vip .info::after{content:"";position:absolute;top:-4.4cqw;width:24%;height:3px;background:linear-gradient(90deg,transparent,#ffc21c,transparent)}
+#vip .info::before{left:6%}
+#vip .info::after{right:6%}
+#vip h2{font-size:6.2cqw;font-style:italic;font-weight:900;line-height:1;color:#fff;text-shadow:0 .4cqw .6cqw #0009}
+#vip h2 span{display:block;font-size:6.6cqw;background:linear-gradient(#ffe45c,#ffb300);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .4cqw .4cqw #0009)}
+#vip h2 em,#vip h2 span{display:block;width:max-content;margin:0 auto 1cqw;transform:rotate(-3deg)}
+#vip .ribbon{display:block;width:100%;height:auto;margin:.4cqw 0 1.6cqw;transform:rotate(-3deg)}
+#vip ul{list-style:none;padding:0 0 0 2cqw;width:66%;text-align:left;font-size:2.5cqw}
+#vip li{display:flex;align-items:center;gap:1.4cqw;padding:.6cqw 0;white-space:nowrap}
+#vip li svg{flex:none;width:4cqw;height:4cqw}
+#vip .badge{position:absolute;right:2%;top:52%;width:17cqw}
+#vip .gift{position:absolute;left:37%;bottom:1%;width:21cqw}
+#vip .join{position:absolute;right:3%;bottom:5%;width:41%;height:12cqw;display:flex;align-items:center;justify-content:center;gap:2cqw;white-space:nowrap;border:.5cqw solid #d21cff;border-radius:99px;background:linear-gradient(#a322ee,#6a0cc4 45%,#4c079c 70%,#7d13d6);color:#fff;font-family:inherit;font-style:italic;font-weight:800;font-size:4cqw;box-shadow:0 0 2.5cqw #c21cff,inset 0 .5cqw 1cqw #e6a0ffaa,inset 0 -.6cqw 1.4cqw #d64bff88;cursor:pointer}
+#vip .join svg{width:6cqw;height:5.4cqw}
+#vip .join .go{width:2.4cqw;height:4cqw}
+#vip .tag{position:absolute;left:0;bottom:0;width:43%;height:auto;overflow:hidden;border-bottom-left-radius:16px;font-family:'Kaushan Script',cursive}
+#vip .x{position:absolute;right:-8px;top:-8px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:#16052f;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+/* 420x420 */
+#vip .card{width:420px;height:420px;flex:none;aspect-ratio:auto}
+#vip .info{top:55px}
+#vip ul{width:100%;padding:0;font-size:12.5px}
+#vip li{gap:6px;padding:3px 0;justify-content:flex-start}
+#vip li svg{width:17px;height:17px}
+#vip .badge{top:250px;right:12px;width:80px}
+#vip .gift{left:184px;top:244px;bottom:auto;width:113px}
+#vip .join{right:12px;bottom:16px;width:214px;height:54px;font-size:20px;gap:9px}
+#vip .join svg{width:28px;height:25px}
+#vip .join .go{width:11px;height:18px}
+/* position changes */
+#vip .info{top:32px}
+#vip .crown{left:29px;top:-54px}
+#vip .info::before,#vip .info::after{top:-33px;width:55px;right:auto}
+#vip .info::before{left:-58px}
+#vip .info::after{left:61px}
+#vip h2{position:relative;left:10px}
+#vip ul{position:relative;left:12px;top:-4px}
+#vip .gift{left:165px;top:280px;width:90px;transform:rotate(-12deg)}
+#vip .join{right:12px;bottom:12px;width:170px;height:44px;font-size:17px;gap:7px}
+#vip .join svg{width:22px;height:20px}
+#vip .join .go{width:9px;height:15px}
+/* round 3 */
+#vip .crown{left:125px;top:-63px;transform:translateX(-50%) rotate(-14deg)}
+#vip .info::before{left:37px}
+#vip .info::after{left:159px}
+#vip ul{left:26px;top:4px;font-size:11px}
+#vip li svg{width:15px;height:15px}
+#vip .gift{left:148px;top:302px;width:76px}
+#vip .badge{transform:rotate(-14deg)}
+/* round 4 */
+#vip .badge{left:8px;top:8px;right:auto;transform:rotate(-16deg)}
+#vip .gift{left:8px;top:302px}
+#vip h2 em{transform:translateX(14px) rotate(-7deg)}
+#vip h2 span{transform:translateY(-4px) rotate(-7deg)}
+#vip .ribbon{margin-top:-6px}
+#vip ul{position:absolute;left:auto;right:0;top:261px;width:max-content}
+/* round 5 */
+#vip .badge{left:-24px;top:-21px}
+#vip .gift{left:148px;top:336px;z-index:2}
+#vip .ribbon{margin-top:-1px;transform:rotate(-6deg)}
+/* round 6: SPECIAL PROMOTION to bottom left */
+#vip h2{left:-181px;top:300px;z-index:2}
+/* round 7 */
+#vip .crown{left:155px;top:-69px}
+#vip .info::before,#vip .info::after{display:none}
+#vip .ribbon{position:absolute;width:200px;left:-71px;top:-45px;margin:0;transform:rotate(-4deg)}
+#vip h2{display:flex;flex-direction:column-reverse}
+#vip h2 em,#vip h2 span{transform:rotate(-7deg);margin:0 auto 4px}
+/* round 8 */
+#vip .ribbon{transform:none;top:-45px}
+#vip .badge{top:-29px;transform:rotate(-26deg)}
+/* background image behind the text */
+#vip .card{background:linear-gradient(#0d032299,#0d032299),var(--bg) center/cover no-repeat,linear-gradient(135deg,#6a12c9,#14042f 45%,#0d0322 70%,#3b0a78)}
+#vip{display:none}
+</style>
+
+<div id="vip">
+  <div class="card">
+    <div class="photo"></div>
+    <div class="info">
+      <svg class="crown" viewBox="0 0 120 84" aria-hidden="true"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffc21c"/><stop offset="1" stop-color="#d98200"/></linearGradient></defs><g fill="url(#vg)" stroke="#a85f00" stroke-width="1.5" stroke-linejoin="round"><path d="M22 64L10 26L40 44L60 12L80 44L110 26L98 64Z"/><rect x="21" y="66" width="78" height="13" rx="4"/><circle cx="10" cy="22" r="7"/><circle cx="60" cy="9" r="8"/><circle cx="110" cy="22" r="7"/></g><path d="M60 42l8 10-8 10-8-10z" fill="#e8590c"/><circle cx="38" cy="72.5" r="3.5" fill="#e8590c"/><circle cx="60" cy="72.5" r="3.5" fill="#e8590c"/><circle cx="82" cy="72.5" r="3.5" fill="#e8590c"/></svg>
+      <h2><em>SPECIAL</em><span>PROMOTION!</span></h2>
+      <svg class="ribbon" viewBox="0 0 600 76" role="img" aria-label="Unlock Premium VIP Membership Today!"><linearGradient id="vr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45a"/><stop offset="1" stop-color="#ffb80a"/></linearGradient><path d="M0 6H600L582 38L600 70H0L18 38Z" fill="url(#vr)"/><text x="300" y="50" text-anchor="middle" textLength="536" lengthAdjust="spacingAndGlyphs" font-size="31" font-style="italic" font-weight="800" fill="#170630">Unlock Premium <tspan font-size="48" font-weight="900" fill="#6a0fd6">VIP</tspan> Membership Today!</text></svg>
+      <ul>
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#a914e8"/><path d="M9 6.5L18 12L9 17.5Z" fill="#fff"/></svg>Enjoy Exclusive 4K Content</li>
+        <li><svg viewBox="0 0 24 24"><path d="M6 3H18L23 9L12 22L1 9Z" fill="#b023f0"/><path d="M1 9H23M6 3L8.5 9L12 22L15.5 9L18 3M8.5 9L12 3L15.5 9" fill="none" stroke="#f0b8ff" stroke-width="1"/></svg>At an Affordable Price</li>
+        <li><svg viewBox="0 0 24 24"><path d="M14 1L4 14H11L9 23L20 9H13Z" fill="#ffc41c"/></svg>Don’t Miss Out!</li>
+      </ul>
+    </div>
+    <svg class="badge" viewBox="0 0 120 140" role="img" aria-label="Limited time offer"><path d="M36 88L18 132L33 128L42 139L58 98ZM84 88L102 132L87 128L78 139L62 98Z" fill="#d8141c"/><polygon points="110.0,55.0 104.6,60.9 108.3,67.9 101.6,72.2 103.3,80.0 95.7,82.4 95.4,90.4 87.4,90.7 85.0,98.3 77.2,96.6 72.9,103.3 65.9,99.6 60.0,105.0 54.1,99.6 47.1,103.3 42.8,96.6 35.0,98.3 32.6,90.7 24.6,90.4 24.3,82.4 16.7,80.0 18.4,72.2 11.7,67.9 15.4,60.9 10.0,55.0 15.4,49.1 11.7,42.1 18.4,37.8 16.7,30.0 24.3,27.6 24.6,19.6 32.6,19.3 35.0,11.7 42.8,13.4 47.1,6.7 54.1,10.4 60.0,5.0 65.9,10.4 72.9,6.7 77.2,13.4 85.0,11.7 87.4,19.3 95.4,19.6 95.7,27.6 103.3,30.0 101.6,37.8 108.3,42.1 104.6,49.1" fill="url(#vg)"/><circle cx="60" cy="55" r="39" fill="#111" stroke="#ffe27a" stroke-width="2"/><g text-anchor="middle" font-weight="900" fill="#fff"><text x="60" y="44" font-size="14">LIMITED</text><text x="60" y="64" font-size="21" fill="#ffd01f">TIME</text><text x="60" y="80" font-size="15">OFFER</text></g></svg>
+    <button class="join" type="button"><svg viewBox="0 0 32 28" aria-hidden="true" fill="#fff"><path d="M5 20L2 7L10 13L16 3L22 13L30 7L27 20Z"/><rect x="5" y="22" width="22" height="4" rx="1"/><circle cx="2.5" cy="6" r="2.5"/><circle cx="16" cy="3" r="2.8"/><circle cx="29.5" cy="6" r="2.5"/></svg><span>Join Now</span><svg class="go" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+    <button class="x" type="button" aria-label="Close">×</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const vip = document.getElementById("vip");
+  const KEY = "vipClosed";
+  const DELAY = 5000; // 5 সেকেন্ড (6 সেকেন্ড চাইলে 6000)
+
+  // এই ভিজিটে আগে বন্ধ করে থাকলে আর দেখাবে না
+  try { if (sessionStorage.getItem(KEY)) { vip.remove(); return; } } catch (e) {}
+
+  const card = vip.querySelector(".card");
+  const fit = () => card.style.transform = "scale(" + Math.min(1, (innerWidth - 24) / 480, (innerHeight - 24) / 480) + ")";
+  addEventListener("resize", fit);
+  fit();
+
+  // ===== পেমেন্ট রুট =====
+  const PAY_URL = ""; // পেমেন্ট আলাদা পেজে হলে লিংক দিন, যেমন "payment.html"
+
+  function openPayment() {
+    const pay = document.querySelector(".pay:not(.pay2)");
+    const bg = pay && pay.closest(".pay-bg");
+    if (bg) { bg.classList.add("on"); return; }   // পেমেন্ট পপ-আপ খুলবে
+    if (PAY_URL) { location.href = PAY_URL; return; }
+    console.warn("পেমেন্ট পপ-আপ পাওয়া যায়নি (.pay-bg / .pay)");
+  }
+
+  const close = () => {
+    try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    vip.remove();
+  };
+
+  vip.querySelector(".x").onclick = close;
+  vip.querySelector(".join").onclick = () => {
+    close();
+    openPayment();
+  };
+
+  setTimeout(() => vip.style.display = "flex", DELAY);
+})();
+</script>
+
 </body></html>
