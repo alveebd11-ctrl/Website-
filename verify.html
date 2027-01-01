@@ -233,5 +233,54 @@ document.addEventListener('visibilitychange',go);})();
   loop();
 })();
 </script>
-</body></html>
+ <!-- ALVEE অ্যাডমিন কন্টেন্ট (শুরু) -->
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ↓↓ Firebase থেকে পাওয়া config এখানে বসান ↓↓ */
+const firebaseConfig={apiKey:"XXXX",authDomain:"XXXX",projectId:"XXXX",appId:"XXXX"};
+
+const app=initializeApp(firebaseConfig,"content");
+const $=s=>document.querySelector(s);
+const text=(s,v)=>{const e=$(s);if(e&&typeof v==="string")e.textContent=v};
+const safe=u=>typeof u==="string"&&u.startsWith("https://");
+
+function topMedia(url){
+  const box=$(".vmedia"),old=box&&box.querySelector("img,video");
+  if(!old||!safe(url))return;
+  const isVideo=/\.(mp4|webm|mov)(\?|#|$)/i.test(url);
+  const el=document.createElement(isVideo?"video":"img");
+  if(isVideo){el.muted=el.autoplay=el.loop=el.playsInline=true;el.setAttribute("muted","");el.setAttribute("playsinline","")}
+  el.style.cssText="width:100%;height:100%;object-fit:cover;display:block";
+  el.src=url;old.replaceWith(el);
+  if(isVideo)el.play().catch(()=>addEventListener("touchstart",()=>el.play(),{once:true}));
+}
+
+function gallery(row,list){
+  if(!row||!Array.isArray(list))return;
+  row.replaceChildren(...list.filter(safe).map(u=>{
+    const d=document.createElement("div"),i=document.createElement("img"),p=document.createElement("i");
+    d.className="vid box";i.src=u;i.alt="Preview";p.className="pl";p.textContent="▶";
+    d.append(i,p);return d;
+  }));
+}
+
+try{
+  const snap=await getDoc(doc(getFirestore(app),"site","content"));
+  if(snap.exists()){
+    const c=snap.data();
+    topMedia(c.topMedia);
+    text(".fly1",c.text1);text(".fly2",c.text2);text(".run",c.text3);
+    if(safe(c.pvImage))$("#pvi").src=c.pvImage;
+    text(".pv .cap b",c.pvText);text(".pv .cap .btn",c.pvButton);
+    const rows=document.querySelectorAll(".vids");
+    gallery(rows[0],c.row1);gallery(rows[1],c.row2);
+    if(safe(c.gImage))$(".gbox img").src=c.gImage;
+    text(".gtext",c.gText);text(".gbtn",c.gButton);
+  }
+}catch(e){console.warn("Content load failed",e)}
+</script>
+<!-- ALVEE অ্যাডমিন কন্টেন্ট (শেষ) -->
+
 </body></html>
