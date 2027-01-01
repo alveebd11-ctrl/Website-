@@ -233,15 +233,8 @@ document.addEventListener('visibilitychange',go);})();
   loop();
 })();
 </script>
- <!-- ALVEE অ্যাডমিন কন্টেন্ট (শুরু) -->
+<!-- ALVEE অ্যাডমিন কন্টেন্ট (শুরু) -->
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-/* ↓↓ Firebase থেকে পাওয়া config এখানে বসান ↓↓ */
-const firebaseConfig={apiKey:"XXXX",authDomain:"XXXX",projectId:"XXXX",appId:"XXXX"};
-
-const app=initializeApp(firebaseConfig,"content");
 const $=s=>document.querySelector(s);
 const text=(s,v)=>{const e=$(s);if(e&&typeof v==="string")e.textContent=v};
 const safe=u=>typeof u==="string"&&u.startsWith("https://");
@@ -267,9 +260,9 @@ function gallery(row,list){
 }
 
 try{
-  const snap=await getDoc(doc(getFirestore(app),"site","content"));
-  if(snap.exists()){
-    const c=snap.data();
+  const res=await fetch("/api/site-content",{cache:"no-store"});
+  if(res.ok){
+    const c=await res.json();
     topMedia(c.topMedia);
     text(".fly1",c.text1);text(".fly2",c.text2);text(".run",c.text3);
     if(safe(c.pvImage))$("#pvi").src=c.pvImage;
@@ -282,5 +275,4 @@ try{
 }catch(e){console.warn("Content load failed",e)}
 </script>
 <!-- ALVEE অ্যাডমিন কন্টেন্ট (শেষ) -->
-
 </body></html>
