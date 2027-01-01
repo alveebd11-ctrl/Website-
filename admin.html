@@ -366,41 +366,41 @@ panel.querySelectorAll("details").forEach((box,i)=>{
   };
 });
 </script>
-<!-- ===== ওয়েবসাইট পপআপ ট্যাব: admin.html-এ </body>-এর ঠিক আগে (সবার শেষে) পেস্ট করুন ===== -->
+<!-- ===== Website Popup tab: paste at the end of admin.html, just before </body> ===== -->
 <style>
 .tabs{grid-template-columns:1fr 1fr 1fr}
 #popBox h3{margin:18px 0 0;color:#ffd166}
 #popBox small{display:block;color:#c9aebb}
 #popView{margin-top:6px}
-#popView .pic{width:110px;height:110px;object-fit:cover;border-radius:8px}
+#popView .pic{width:100%;height:160px;object-fit:cover;border-radius:8px}
 #popView b{display:block;font-size:22px;color:#ffd166}
 </style>
 <script type="module">
 const panel=document.getElementById("panel"), msg=document.getElementById("msg"), out=document.getElementById("out");
 const tabs=panel.querySelector(".tabs");
 const say=t=>msg.textContent=t;
-const start={on:"1",photo:"",bg:"",title1:"PROMOTION!",title2:"SPECIAL",ribbon:"Unlock Premium VIP Membership Today!",
+const start={on:"1",mid:"",title1:"PROMOTION!",title2:"SPECIAL",ribbon:"Unlock Premium VIP Membership Today!",
   point1:"Enjoy Exclusive 4K Content",point2:"At an Affordable Price",point3:"Don’t Miss Out!",join:"Join Now",times:"1",seconds:"5"};
 
 const tab=document.createElement("button");
-tab.type="button"; tab.dataset.tab="popup"; tab.textContent="ওয়েবসাইট পপআপ";
+tab.type="button"; tab.dataset.tab="popup"; tab.textContent="Website Popup";
 tabs.append(tab);
 
 const text=(k,label,max)=>`<label>${label}<input data-p="${k}" maxlength="${max}"></label>`;
-const image=(k,label)=>`<label>${label} আপলোড<input type="file" data-file="${k}" accept="image/*"></label><label>অথবা ছবির লিংক<input data-p="${k}" type="url"></label>`;
+const image=(k,label)=>`<label>${label} (upload)<input type="file" data-file="${k}" accept="image/*"></label><label>Or image link<input data-p="${k}" type="url"></label>`;
 const box=document.createElement("div");
 box.id="popBox"; box.hidden=true;
 box.innerHTML=`
-<label>পপ-আপ<select data-p="on" style="width:100%;padding:10px;background:#12060c;color:#fff"><option value="1">চালু</option><option value="0">বন্ধ</option></select></label>
-<h3>১. ছবি</h3>${image("photo","বাম পাশের ছবি")}${image("bg","পেছনের ছবি")}
-<h3>২. লেখা</h3>
-${text("title1","উপরের বড় লেখা",12)}${text("title2","নিচের বড় লেখা",12)}${text("ribbon","হলুদ রিবনের লেখা",45)}
-${text("point1","পয়েন্ট ১",28)}${text("point2","পয়েন্ট ২",28)}${text("point3","পয়েন্ট ৩",28)}${text("join","বাটনের নাম",12)}
-<h3>৩. কখন দেখাবে</h3>
-<label>একজন ভিজিটরকে কতবার<input data-p="times" type="number" min="1" max="20"><small>প্রতি ভিজিটে সর্বোচ্চ কতবার</small></label>
-<label>কত সেকেন্ড পর পর<input data-p="seconds" type="number" min="1"><small>প্রথমবার এবং বন্ধ করার পর আবার আসতে</small></label>
+<label>Popup<select data-p="on" style="width:100%;padding:10px;background:#12060c;color:#fff"><option value="1">On</option><option value="0">Off</option></select></label>
+<h3>1. Middle image</h3>${image("mid","Image in the middle of the popup")}
+<h3>2. Text</h3>
+${text("title1","Top heading",12)}${text("title2","Bottom heading",12)}${text("ribbon","Yellow ribbon text",45)}
+${text("point1","Point 1",28)}${text("point2","Point 2",28)}${text("point3","Point 3",28)}${text("join","Button name",12)}
+<h3>3. When to show</h3>
+<label>Times per visitor<input data-p="times" type="number" min="1" max="20"><small>Maximum times in one visit</small></label>
+<label>Seconds between<input data-p="seconds" type="number" min="1"><small>Wait before the first show and after each close</small></label>
 <p class="now">Current view</p><div class="preview" id="popView"></div>
-<button type="button" class="wide" id="popSave">পপ-আপ সেভ করুন</button>`;
+<button type="button" class="wide" id="popSave">Save Popup</button>`;
 panel.insertBefore(box,out);
 
 const q=s=>box.querySelector(s);
@@ -408,7 +408,7 @@ const field=k=>q(`[data-p="${k}"]`);
 const val=k=>field(k).value.trim();
 function view(){
   const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
-  const nodes=["photo","bg"].filter(val).map(k=>{const i=add("img","");i.className="pic";i.alt="";i.src=val(k);return i});
+  const nodes=["mid"].filter(val).map(k=>{const i=add("img","");i.className="pic";i.alt="";i.src=val(k);return i});
   nodes.push(add("b",val("title1")),add("b",val("title2")),add("p",val("ribbon")));
   ["point1","point2","point3"].forEach(k=>nodes.push(add("p",val(k))));
   nodes.push(add("span",val("join")));
@@ -425,6 +425,7 @@ async function fill(){
   loaded=false;
   try{
     const p={...start,...(await call()).popup};
+    p.mid=p.mid||p.photo||"";
     Object.keys(start).forEach(k=>field(k).value=p[k]);
     view();loaded=true;say("");
   }catch(e){say("Popup info not loaded. "+e.message)}
@@ -448,25 +449,26 @@ box.querySelectorAll("[data-file]").forEach(picker=>picker.onchange=async()=>{
     const r=await fetch("/api/admin/upload",{method:"POST",headers:{"Content-Type":file.type||"application/octet-stream","X-Admin":"1","X-Filename":encodeURIComponent(file.name)},body:file});
     const {url}=await r.json();
     if(!r.ok||!url)throw new Error("Server error ("+r.status+")");
-    field(picker.dataset.file).value=url;view();say("Uploaded. এখন সেভ করুন।");
+    field(picker.dataset.file).value=url;view();say("Uploaded. Now press Save Popup.");
   }catch(e){say("Not uploaded. "+e.message)}
   picker.value="";q("#popSave").disabled=false;
 });
 
 q("#popSave").onclick=async()=>{
-  if(!loaded)return say("Popup info not loaded. ট্যাবটি আবার চাপুন।");
+  if(!loaded)return say("Popup info not loaded. Tap the tab again.");
   const popup=Object.fromEntries(Object.keys(start).map(k=>[k,val(k)]));
-  if(["photo","bg"].some(k=>popup[k]&&!popup[k].startsWith("https://")))return say("Links must start with https://");
-  if(!(+popup.times>=1)||!(+popup.seconds>=1))return say("কতবার এবং কত সেকেন্ড দিন।");
+  if(["mid"].some(k=>popup[k]&&!popup[k].startsWith("https://")))return say("Links must start with https://");
+  if(!(+popup.times>=1)||!(+popup.seconds>=1))return say("Enter times and seconds.");
   say("Saving…");
   try{
     await call({method:"POST",headers:{"Content-Type":"application/json","X-Admin":"1"},body:JSON.stringify({...await call(),popup})});
     const saved=(await call()).popup;
-    if(!saved||Object.keys(popup).some(k=>String(saved[k])!==popup[k]))return say("Not saved: server.js পপ-আপের তথ্য রাখছে না। server.js আপডেট লাগবে।");
+    if(!saved||Object.keys(popup).some(k=>String(saved[k])!==popup[k]))return say("Not saved: app.py dropped the popup info and needs an update.");
     say("Saved ✔");
   }catch(e){say("Not saved. "+e.message)}
 };
 </script>
+
 
 </body>
 </html>
