@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>ALVEE Admin</title>
@@ -7,8 +7,13 @@
 :root{color-scheme:dark}*{box-sizing:border-box}
 body{margin:0;background:#12060c;color:#fff;font:16px/1.4 'Hind Siliguri',sans-serif}
 main{max-width:520px;margin:auto;padding:16px}
-fieldset{border:1px solid #4a2833;border-radius:12px;margin:0 0 16px;background:#22111a}
-legend{font-weight:700;color:#ff5c9a}
+details{border:1px solid #4a2833;border-radius:12px;margin:0 0 10px;background:#22111a}
+summary{display:flex;justify-content:space-between;align-items:center;padding:15px;font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;color:#ff5c9a}
+details[open]{border-color:#e11d48}
+details[open] summary::after{content:"−"}
+.body{padding:0 14px 14px}
 label{display:block;margin:10px 0 0;font-size:14px}
 input,textarea{width:100%;padding:10px;margin-top:4px;border:1px solid #5a3a46;border-radius:8px;background:#12060c;color:#fff;font:inherit}
 button{border:0;border-radius:8px;padding:11px 16px;background:#e11d48;color:#fff;font:700 16px inherit;cursor:pointer}
@@ -22,37 +27,40 @@ button{border:0;border-radius:8px;padding:11px 16px;background:#e11d48;color:#ff
 <body>
 <main>
 <form id="login">
-  <h2>অ্যাডমিন লগইন</h2>
-  <label>ইমেইল<input id="email" type="email" required autocomplete="username"></label>
-  <label>পাসওয়ার্ড<input id="pass" type="password" required autocomplete="current-password"></label>
-  <button class="wide">লগইন</button>
+  <h2>Admin Login</h2>
+  <label>Email<input id="email" type="email" required autocomplete="username"></label>
+  <label>Password<input id="pass" type="password" required autocomplete="current-password"></label>
+  <button class="wide">Log In</button>
 </form>
 
-<form id="panel" hidden>
-  <fieldset><legend>উপরের বক্স</legend>
-    <label>ভিডিও / GIF লিঙ্ক<input name="topMedia" type="url"></label>
-    <label>লেখা ১<input name="text1"></label>
-    <label>লেখা ২<input name="text2"></label>
-    <label>লেখা ৩ (চলমান)<textarea name="text3" rows="5"></textarea></label>
-  </fieldset>
-  <fieldset><legend>প্রিভিউ বক্স</legend>
-    <label>ছবির লিঙ্ক<input name="pvImage" type="url"></label>
-    <label>লেখা<input name="pvText"></label>
-    <label>বাটনের নাম<input name="pvButton"></label>
-  </fieldset>
-  <fieldset><legend>ভিডিও গ্যালারি</legend>
-    <label>নতুন ছবির লিঙ্ক<input id="newImg" type="url"></label>
-    <button type="button" id="add" class="wide">বাম পাশে যোগ করুন</button>
-    <p>উপরের সারি</p><div id="row1"></div>
-    <p>নিচের সারি</p><div id="row2"></div>
-  </fieldset>
-  <fieldset><legend>গ্যালারির নিচের বক্স</legend>
-    <label>ছবি / GIF লিঙ্ক<input name="gImage" type="url"></label>
-    <label>লেখা<input name="gText"></label>
-    <label>বাটনের নাম<input name="gButton"></label>
-  </fieldset>
-  <button class="wide">সেভ করুন</button>
-  <button type="button" id="out" class="wide">লগআউট</button>
+<form id="panel" novalidate hidden>
+  <h2>Control Panel</h2>
+  <details name="s"><summary>1. Top Video</summary><div class="body">
+    <label>Video / GIF link<input name="topMedia" type="url"></label>
+  </div></details>
+  <details name="s"><summary>2. Top Video Texts</summary><div class="body">
+    <label>Text 1<input name="text1"></label>
+    <label>Text 2<input name="text2"></label>
+    <label>Running text<textarea name="text3" rows="7"></textarea></label>
+  </div></details>
+  <details name="s"><summary>3. Preview Box</summary><div class="body">
+    <label>Image link<input name="pvImage" type="url"></label>
+    <label>Title<input name="pvText"></label>
+    <label>Button name<input name="pvButton"></label>
+  </div></details>
+  <details name="s"><summary>4. Video Gallery</summary><div class="body">
+    <label>New image link<input id="newImg" type="url"></label>
+    <button type="button" id="add" class="wide">Add to Left</button>
+    <p>Top row</p><div id="row1"></div>
+    <p>Bottom row</p><div id="row2"></div>
+  </div></details>
+  <details name="s"><summary>5. Box Below Gallery</summary><div class="body">
+    <label>Image / GIF link<input name="gImage" type="url"></label>
+    <label>Title<input name="gText"></label>
+    <label>Button name<input name="gButton"></label>
+  </div></details>
+  <button class="wide">Save Changes</button>
+  <button type="button" id="out" class="wide">Log Out</button>
 </form>
 <div id="msg" role="status"></div>
 </main>
@@ -62,7 +70,7 @@ const $=id=>document.getElementById(id);
 async function api(path,body){
   const r=await fetch("/api/admin/"+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Admin":"1"},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw Object.assign(new Error(j.error||"সার্ভারে সমস্যা ("+r.status+")"),{status:r.status});
+  if(!r.ok)throw Object.assign(new Error(({401:path==="login"?"Wrong email or password.":"Please log in.",429:"Too many attempts. Try again in 15 minutes.",503:"Server problem. Check Render Logs."})[r.status]||"Server error ("+r.status+")"),{status:r.status});
   return j;
 }
 const say=t=>$("msg").textContent=t;
@@ -82,8 +90,8 @@ function draw(){
   for(const key of ["row1","row2"]){
     $(key).replaceChildren(...data[key].map((url,n)=>{
       const d=document.createElement("div"),i=document.createElement("img"),s=document.createElement("span"),b=document.createElement("button");
-      d.className="item";i.src=url;s.textContent="ছবি "+(n+1);b.type="button";b.textContent="মুছুন";
-      b.onclick=()=>{data[key].splice(n,1);draw();say("সেভ করলে ওয়েবসাইট থেকে মুছে যাবে।")};
+      d.className="item";i.src=url;s.textContent="Image "+(n+1);b.type="button";b.textContent="Delete";
+      b.onclick=()=>{data[key].splice(n,1);draw();say("Removed. Press Save Changes to update the website.")};
       d.append(i,s,b);return d;
     }));
   }
@@ -98,7 +106,7 @@ async function load(){
   }catch(e){show(false);say(e.status===401?"":e.message)}
 }
 $("login").onsubmit=async e=>{
-  e.preventDefault();say("লগইন হচ্ছে…");
+  e.preventDefault();say("Logging in…");
   try{await api("login",{email:$("email").value,password:$("pass").value});$("pass").value="";await load()}
   catch(e){say(e.message)}
 };
@@ -107,16 +115,18 @@ load();
 
 $("add").onclick=()=>{
   const u=$("newImg").value.trim();
-  if(!u.startsWith("https://"))return say("https:// দিয়ে শুরু হওয়া লিঙ্ক দিন।");
-  data.row1.unshift(u);$("newImg").value="";draw();say("যোগ হয়েছে। এবার সেভ করুন।");
+  if(!u.startsWith("https://"))return say("Enter a link that starts with https://");
+  data.row1.unshift(u);$("newImg").value="";draw();say("Added. Now press Save Changes.");
 };
 
 $("panel").onsubmit=async e=>{
   e.preventDefault();
   for(const el of e.target.elements)if(el.name)data[el.name]=el.value.trim();
-  say("সেভ হচ্ছে…");
-  try{await api("content",data);say("সেভ হয়েছে ✔")}
-  catch(e){say("সেভ হয়নি। "+e.message)}
+  const bad=["topMedia","pvImage","gImage"].find(k=>data[k]&&!data[k].startsWith("https://"));
+  if(bad)return say("Links must start with https://");
+  say("Saving…");
+  try{await api("content",data);say("Saved ✔")}
+  catch(e){say("Not saved. "+e.message)}
 };
 </script>
 </body>
