@@ -433,6 +433,21 @@ try{
   schedule();
 })();
 </script>
-
-
+<style>
+#vip .play{position:absolute;left:174px;top:174px;width:72px;height:72px;border:3px solid #fff;border-radius:50%;background:#e11d48;color:#fff;font-size:30px;padding:0 0 0 6px;cursor:pointer;animation:vipPulse 1.4s infinite}
+@keyframes vipPulse{0%{transform:scale(1);box-shadow:0 0 0 0 #ff1f7acc}70%{transform:scale(1.1);box-shadow:0 0 0 22px #ff1f7a00}100%{transform:scale(1);box-shadow:0 0 0 0 #ff1f7a00}}
+</style>
+<script>
+(function () {
+  const card = document.querySelector("#vip .card");
+  if (!card) return;
+  const play = document.createElement("button");
+  play.type = "button";
+  play.className = "play";
+  play.textContent = "▶";
+  play.setAttribute("aria-label", "Play");
+  play.onclick = () => card.querySelector(".join").click();
+  card.appendChild(play);
+})();
+</script>
 </body></html>
